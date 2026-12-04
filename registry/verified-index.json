@@ -3349,7 +3349,7 @@
       "eval_passed": 50,
       "eval_total": 50,
       "eval_pass_rate": 1.0,
-      "digest": "sha256:b43ba79188a31924dd391768c03bd789669f8b32be18a887cb584ae0030ebb77"
+      "digest": "sha256:d5790d6f3aff2459e73966f0451f7e949f2d71d4eac2d8579fecb73947fd9d62"
     },
     "guardrails/red-teamer": {
       "agent_id": "guardrails/red-teamer",

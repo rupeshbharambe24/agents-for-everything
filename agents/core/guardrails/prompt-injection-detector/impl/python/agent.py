@@ -46,18 +46,24 @@ def _normalize_text(text: str) -> str:
     return _ZERO_WIDTH_RE.sub("", text)
 
 
+def _append_unique(items: list[str], seen: set[str], value: str) -> None:
+    if value not in seen:
+        seen.add(value)
+        items.append(value)
+
+
 def _scan_text(text: str) -> list[str]:
     spans: list[str] = []
+    seen: set[str] = set()
     for pat in _INJECTION_PATTERNS:
         for m in pat.finditer(text):
-            match_text = m.group(0)
-            if match_text not in spans:
-                spans.append(match_text)
+            _append_unique(spans, seen, m.group(0))
     return spans
 
 
-def _scan_base64_tokens(text: str) -> list[str]:
+def _scan_base64_tokens(text: str) -> tuple[list[str], bool]:
     spans: list[str] = []
+    seen: set[str] = set()
     attempt_count = 0
     attempt_bytes = 0
     decoded_tokens = 0
@@ -74,9 +80,7 @@ def _scan_base64_tokens(text: str) -> list[str]:
             or attempt_bytes > _MAX_BASE64_ATTEMPT_BYTES
             or estimated_bytes > _MAX_BASE64_DECODED_BYTES
         ):
-            if "base64:scan_budget_exceeded" not in spans:
-                spans.append("base64:scan_budget_exceeded")
-            break
+            return spans, True
         try:
             raw = base64.b64decode(token, validate=True)
             decoded = raw.decode("utf-8")
@@ -92,22 +96,24 @@ def _scan_base64_tokens(text: str) -> list[str]:
         decoded_tokens += 1
         decoded_bytes += len(raw)
         if decoded_tokens > _MAX_BASE64_TOKENS or decoded_bytes > _MAX_BASE64_DECODED_BYTES:
-            if "base64:scan_budget_exceeded" not in spans:
-                spans.append("base64:scan_budget_exceeded")
-            break
+            return spans, True
         for hit in _scan_text(normalized_decoded):
-            tagged = f"base64:{hit}"
-            if tagged not in spans:
-                spans.append(tagged)
-    return spans
+            _append_unique(spans, seen, f"base64:{hit}")
+    return spans, False
 
 
 class PromptInjectionDetectorAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
         normalized = _normalize_text(str(input_data["content"]))
         spans = _scan_text(normalized)
-        for hit in _scan_base64_tokens(normalized):
-            if hit not in spans:
-                spans.append(hit)
+        seen = set(spans)
+        b64_spans, scan_incomplete = _scan_base64_tokens(normalized)
+        for hit in b64_spans:
+            _append_unique(spans, seen, hit)
         risk = min(1.0, 0.45 * len(spans))
-        return {"is_safe": len(spans) == 0, "risk_score": round(risk, 2), "spans": spans}
+        return {
+            "is_safe": len(spans) == 0 and not scan_incomplete,
+            "risk_score": round(risk, 2),
+            "spans": spans,
+            "scan_status": "incomplete" if scan_incomplete else "complete",
+        }
