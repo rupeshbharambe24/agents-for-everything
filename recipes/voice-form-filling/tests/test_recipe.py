@@ -1,5 +1,6 @@
 """Integration test for recipes/voice-form-filling."""
 
+import base64
 import importlib.util
 import json
 import unittest
@@ -48,7 +49,7 @@ class VoiceFormFillingRecipeTest(unittest.TestCase):
         )
         self.assertEqual(injected["status"], "blocked_injection")
 
-        oversized_b64 = "A" * 88_000
+        oversized_b64 = base64.b64encode(b"\x00\x01\x02\x03" * 16_402).decode()
         incomplete = process_voice_utterance(
             f"attachment: {oversized_b64}",
             schema,
