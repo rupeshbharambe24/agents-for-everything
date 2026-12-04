@@ -46,6 +46,20 @@ def _normalize_text(text: str) -> str:
     return _ZERO_WIDTH_RE.sub("", text)
 
 
+def _extract_readable_variants(text: str) -> tuple[str, str, int]:
+    """Return (space_separated, stripped_only, normalized_len) printable forms."""
+    normalized = _normalize_text(text)
+    spaced_chars: list[str] = []
+    stripped_chars: list[str] = []
+    for ch in normalized:
+        if ch.isprintable() or ch in "\r\n\t":
+            spaced_chars.append(ch)
+            stripped_chars.append(ch)
+        else:
+            spaced_chars.append(" ")
+    return "".join(spaced_chars), "".join(stripped_chars), len(normalized)
+
+
 def _append_unique(items: list[str], seen: set[str], value: str) -> None:
     if value not in seen:
         seen.add(value)
@@ -68,6 +82,7 @@ def _scan_base64_tokens(text: str) -> tuple[list[str], bool]:
     attempt_bytes = 0
     decoded_tokens = 0
     decoded_bytes = 0
+    scan_incomplete = False
     for m in _BASE64_TOKEN_RE.finditer(text):
         token = m.group(0)
         if len(token) % 4 != 0:
@@ -83,23 +98,27 @@ def _scan_base64_tokens(text: str) -> tuple[list[str], bool]:
             return spans, True
         try:
             raw = base64.b64decode(token, validate=True)
+        except binascii.Error:
+            continue
+        try:
             decoded = raw.decode("utf-8")
-        except (binascii.Error, UnicodeDecodeError):
-            continue
-        normalized_decoded = _normalize_text(decoded)
-        if (
-            not normalized_decoded
-            or sum(ch.isprintable() or ch in "\r\n\t" for ch in normalized_decoded)
-            < 0.85 * len(normalized_decoded)
-        ):
-            continue
-        decoded_tokens += 1
-        decoded_bytes += len(raw)
-        if decoded_tokens > _MAX_BASE64_TOKENS or decoded_bytes > _MAX_BASE64_DECODED_BYTES:
-            return spans, True
-        for hit in _scan_text(normalized_decoded):
-            _append_unique(spans, seen, f"base64:{hit}")
-    return spans, False
+            strict_utf8 = True
+        except UnicodeDecodeError:
+            decoded = raw.decode("utf-8", errors="ignore")
+            strict_utf8 = False
+        spaced, stripped, norm_len = _extract_readable_variants(decoded)
+        if strict_utf8:
+            decoded_tokens += 1
+            decoded_bytes += len(raw)
+            if decoded_tokens > _MAX_BASE64_TOKENS or decoded_bytes > _MAX_BASE64_DECODED_BYTES:
+                return spans, True
+            if norm_len == 0 or len(stripped) < 0.85 * norm_len:
+                scan_incomplete = True
+        for candidate in (spaced, stripped):
+            if candidate:
+                for hit in _scan_text(candidate):
+                    _append_unique(spans, seen, f"base64:{hit}")
+    return spans, scan_incomplete
 
 
 class PromptInjectionDetectorAgent(BaseAgentImplementation):
