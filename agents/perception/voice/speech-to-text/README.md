@@ -25,7 +25,7 @@ Converts audio streams or files into clean Transcript JSON across English and In
 ```bash
 afe add voice/speech-to-text          # copy this agent (and the agents it uses) into ./agents
 afe info voice/speech-to-text         # manifest, tools, safety level
-afe test voice/speech-to-text         # run its 52 offline eval cases (62 total; --live for all)
+afe test voice/speech-to-text         # run its 52 offline eval cases (62 total)
 ```
 
 ```python

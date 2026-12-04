@@ -25,7 +25,7 @@ Extracts key decisions, open questions, and highlights from noisy chat logs.
 ```bash
 afe add communication/chat-summarizer          # copy this agent (and the agents it uses) into ./agents
 afe info communication/chat-summarizer         # manifest, tools, safety level
-afe test communication/chat-summarizer         # run its 52 offline eval cases (66 total; --live for all)
+afe test communication/chat-summarizer         # run its 52 offline eval cases (66 total)
 ```
 
 ```python

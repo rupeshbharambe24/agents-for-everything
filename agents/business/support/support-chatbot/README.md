@@ -25,7 +25,7 @@ Composes RAG Q&A to resolve tier-1 support inquiries accurately without hallucin
 ```bash
 afe add support/support-chatbot          # copy this agent (and the agents it uses) into ./agents
 afe info support/support-chatbot         # manifest, tools, safety level
-afe test support/support-chatbot         # run its 53 offline eval cases (65 total; --live for all)
+afe test support/support-chatbot         # run its 53 offline eval cases (65 total)
 ```
 
 ```python

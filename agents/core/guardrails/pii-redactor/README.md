@@ -25,7 +25,7 @@ Protects privacy before prompts leave trust boundaries or enter logs/traces.
 ```bash
 afe add guardrails/pii-redactor          # copy this agent (and the agents it uses) into ./agents
 afe info guardrails/pii-redactor         # manifest, tools, safety level
-afe test guardrails/pii-redactor         # run its 53 offline eval cases (64 total; --live for all)
+afe test guardrails/pii-redactor         # run its 53 offline eval cases (64 total)
 ```
 
 ```python

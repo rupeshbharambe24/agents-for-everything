@@ -25,7 +25,7 @@ Routes tickets to billing, technical, shipping, or escalation queues with priori
 ```bash
 afe add support/ticket-triager          # copy this agent (and the agents it uses) into ./agents
 afe info support/ticket-triager         # manifest, tools, safety level
-afe test support/ticket-triager         # run its 56 offline eval cases (68 total; --live for all)
+afe test support/ticket-triager         # run its 56 offline eval cases (68 total)
 ```
 
 ```python

@@ -25,7 +25,7 @@ Inspects an image and answers factual visual questions without inventing unseen 
 ```bash
 afe add vision/visual-qa          # copy this agent (and the agents it uses) into ./agents
 afe info vision/visual-qa         # manifest, tools, safety level
-afe test vision/visual-qa         # run its 50 offline eval cases (60 total; --live for all)
+afe test vision/visual-qa         # run its 50 offline eval cases (60 total)
 ```
 
 ```python

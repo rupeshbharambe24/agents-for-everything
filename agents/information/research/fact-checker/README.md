@@ -25,7 +25,7 @@ Checks factual accuracy of claims and attaches supporting citations.
 ```bash
 afe add research/fact-checker          # copy this agent (and the agents it uses) into ./agents
 afe info research/fact-checker         # manifest, tools, safety level
-afe test research/fact-checker         # run its 52 offline eval cases (65 total; --live for all)
+afe test research/fact-checker         # run its 52 offline eval cases (65 total)
 ```
 
 ```python

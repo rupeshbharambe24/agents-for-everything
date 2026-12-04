@@ -25,7 +25,7 @@ Normalizes PDF/DOCX/HTML/scan inputs into clean Markdown and structured metadata
 ```bash
 afe add documents/document-parser          # copy this agent (and the agents it uses) into ./agents
 afe info documents/document-parser         # manifest, tools, safety level
-afe test documents/document-parser         # run its 52 offline eval cases (62 total; --live for all)
+afe test documents/document-parser         # run its 52 offline eval cases (62 total)
 ```
 
 ```python

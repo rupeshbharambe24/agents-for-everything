@@ -25,7 +25,7 @@ Generates schema-verified read-only SQL queries and refuses destructive DDL/DML.
 ```bash
 afe add data/text-to-sql          # copy this agent (and the agents it uses) into ./agents
 afe info data/text-to-sql         # manifest, tools, safety level
-afe test data/text-to-sql         # run its 52 offline eval cases (67 total; --live for all)
+afe test data/text-to-sql         # run its 52 offline eval cases (67 total)
 ```
 
 ```python

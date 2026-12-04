@@ -25,7 +25,7 @@ Retrieves the highest-scoring document chunks matching a user query.
 ```bash
 afe add search/semantic-search          # copy this agent (and the agents it uses) into ./agents
 afe info search/semantic-search         # manifest, tools, safety level
-afe test search/semantic-search         # run its 53 offline eval cases (65 total; --live for all)
+afe test search/semantic-search         # run its 53 offline eval cases (65 total)
 ```
 
 ```python

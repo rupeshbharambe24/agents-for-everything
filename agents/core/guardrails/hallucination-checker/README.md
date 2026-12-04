@@ -25,7 +25,7 @@ Measures factual grounding of generated answers or reports against source text.
 ```bash
 afe add guardrails/hallucination-checker          # copy this agent (and the agents it uses) into ./agents
 afe info guardrails/hallucination-checker         # manifest, tools, safety level
-afe test guardrails/hallucination-checker         # run its 52 offline eval cases (66 total; --live for all)
+afe test guardrails/hallucination-checker         # run its 52 offline eval cases (66 total)
 ```
 
 ```python

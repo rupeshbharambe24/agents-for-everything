@@ -25,7 +25,7 @@ Composes speech-to-text and summarization to capture clean meeting records.
 ```bash
 afe add meetings/meeting-notetaker          # copy this agent (and the agents it uses) into ./agents
 afe info meetings/meeting-notetaker         # manifest, tools, safety level
-afe test meetings/meeting-notetaker         # run its 52 offline eval cases (62 total; --live for all)
+afe test meetings/meeting-notetaker         # run its 52 offline eval cases (62 total)
 ```
 
 ```python

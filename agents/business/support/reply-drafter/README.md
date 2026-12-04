@@ -25,7 +25,7 @@ Uses RAG Q&A over help docs to assemble polite, accurate draft replies.
 ```bash
 afe add support/reply-drafter          # copy this agent (and the agents it uses) into ./agents
 afe info support/reply-drafter         # manifest, tools, safety level
-afe test support/reply-drafter         # run its 52 offline eval cases (62 total; --live for all)
+afe test support/reply-drafter         # run its 52 offline eval cases (62 total)
 ```
 
 ```python

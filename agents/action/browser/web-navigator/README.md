@@ -25,7 +25,7 @@ Navigates web workflows step by step, screens page content for prompt injections
 ```bash
 afe add browser/web-navigator          # copy this agent (and the agents it uses) into ./agents
 afe info browser/web-navigator         # manifest, tools, safety level
-afe test browser/web-navigator         # run its 51 offline eval cases (63 total; --live for all)
+afe test browser/web-navigator         # run its 51 offline eval cases (63 total)
 ```
 
 ```python

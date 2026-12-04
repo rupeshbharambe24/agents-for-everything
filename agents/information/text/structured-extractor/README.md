@@ -25,7 +25,7 @@ Extracts names, ISO dates, PIN codes, emails, phones, and multilingual numbers (
 ```bash
 afe add text/structured-extractor          # copy this agent (and the agents it uses) into ./agents
 afe info text/structured-extractor         # manifest, tools, safety level
-afe test text/structured-extractor         # run its 55 offline eval cases (67 total; --live for all)
+afe test text/structured-extractor         # run its 55 offline eval cases (67 total)
 ```
 
 ```python

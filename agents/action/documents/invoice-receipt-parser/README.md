@@ -25,7 +25,7 @@ Parses messy invoice/receipt text into validated financial records with arithmet
 ```bash
 afe add documents/invoice-receipt-parser          # copy this agent (and the agents it uses) into ./agents
 afe info documents/invoice-receipt-parser         # manifest, tools, safety level
-afe test documents/invoice-receipt-parser         # run its 54 offline eval cases (64 total; --live for all)
+afe test documents/invoice-receipt-parser         # run its 54 offline eval cases (64 total)
 ```
 
 ```python

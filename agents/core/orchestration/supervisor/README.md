@@ -25,7 +25,7 @@ Coordinates multi-step agent execution across atomic workers declared in uses_ag
 ```bash
 afe add orchestration/supervisor          # copy this agent (and the agents it uses) into ./agents
 afe info orchestration/supervisor         # manifest, tools, safety level
-afe test orchestration/supervisor         # run its 53 offline eval cases (61 total; --live for all)
+afe test orchestration/supervisor         # run its 53 offline eval cases (61 total)
 ```
 
 ```python

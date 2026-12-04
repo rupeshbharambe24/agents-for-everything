@@ -25,7 +25,7 @@ Transforms unstructured notes into schema-valid Task arrays.
 ```bash
 afe add meetings/action-item-extractor          # copy this agent (and the agents it uses) into ./agents
 afe info meetings/action-item-extractor         # manifest, tools, safety level
-afe test meetings/action-item-extractor         # run its 52 offline eval cases (66 total; --live for all)
+afe test meetings/action-item-extractor         # run its 52 offline eval cases (66 total)
 ```
 
 ```python

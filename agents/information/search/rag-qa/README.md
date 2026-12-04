@@ -25,7 +25,7 @@ Composes semantic search to synthesize grounded answers with explicit citations.
 ```bash
 afe add search/rag-qa          # copy this agent (and the agents it uses) into ./agents
 afe info search/rag-qa         # manifest, tools, safety level
-afe test search/rag-qa         # run its 60 offline eval cases (72 total; --live for all)
+afe test search/rag-qa         # run its 60 offline eval cases (72 total)
 ```
 
 ```python

@@ -25,7 +25,7 @@ Converts document images and scanned receipts into clean text and structured lay
 ```bash
 afe add vision/ocr          # copy this agent (and the agents it uses) into ./agents
 afe info vision/ocr         # manifest, tools, safety level
-afe test vision/ocr         # run its 53 offline eval cases (63 total; --live for all)
+afe test vision/ocr         # run its 53 offline eval cases (63 total)
 ```
 
 ```python

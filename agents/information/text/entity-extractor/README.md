@@ -25,7 +25,7 @@ Identifies structured entity mentions for indexing, redaction, or CRM enrichment
 ```bash
 afe add text/entity-extractor          # copy this agent (and the agents it uses) into ./agents
 afe info text/entity-extractor         # manifest, tools, safety level
-afe test text/entity-extractor         # run its 53 offline eval cases (65 total; --live for all)
+afe test text/entity-extractor         # run its 53 offline eval cases (65 total)
 ```
 
 ```python

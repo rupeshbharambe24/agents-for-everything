@@ -25,7 +25,7 @@ Interprets short natural spoken commands against an allowlisted set of applicati
 ```bash
 afe add voice/voice-command          # copy this agent (and the agents it uses) into ./agents
 afe info voice/voice-command         # manifest, tools, safety level
-afe test voice/voice-command         # run its 55 offline eval cases (67 total; --live for all)
+afe test voice/voice-command         # run its 55 offline eval cases (67 total)
 ```
 
 ```python

@@ -261,7 +261,7 @@ def build_agents(agents, teams, recipes, servers) -> int:
         root = rel(d, ROOT)
         n_cases, n_offline = count_cases(d / "evals" / "cases.jsonl")
         case_comment = (
-            f"run its {n_offline} offline eval cases ({n_cases} total; --live for all)"
+            f"run its {n_offline} offline eval cases ({n_cases} total)"
             if n_offline < n_cases
             else f"run its {n_cases} eval cases"
         )

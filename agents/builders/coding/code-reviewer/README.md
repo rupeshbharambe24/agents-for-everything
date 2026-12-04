@@ -25,7 +25,7 @@ Flags concrete defects like hardcoded secrets, eval/exec, SQL string interpolati
 ```bash
 afe add coding/code-reviewer          # copy this agent (and the agents it uses) into ./agents
 afe info coding/code-reviewer         # manifest, tools, safety level
-afe test coding/code-reviewer         # run its 53 offline eval cases (66 total; --live for all)
+afe test coding/code-reviewer         # run its 53 offline eval cases (66 total)
 ```
 
 ```python

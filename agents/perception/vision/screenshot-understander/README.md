@@ -25,7 +25,7 @@ Gives desktop and browser agents a structured element map from screen pixels.
 ```bash
 afe add vision/screenshot-understander          # copy this agent (and the agents it uses) into ./agents
 afe info vision/screenshot-understander         # manifest, tools, safety level
-afe test vision/screenshot-understander         # run its 52 offline eval cases (62 total; --live for all)
+afe test vision/screenshot-understander         # run its 52 offline eval cases (62 total)
 ```
 
 ```python

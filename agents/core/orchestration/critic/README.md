@@ -25,7 +25,7 @@ Provides structured self-critique and revision instructions in evaluator-optimiz
 ```bash
 afe add orchestration/critic          # copy this agent (and the agents it uses) into ./agents
 afe info orchestration/critic         # manifest, tools, safety level
-afe test orchestration/critic         # run its 53 offline eval cases (65 total; --live for all)
+afe test orchestration/critic         # run its 53 offline eval cases (65 total)
 ```
 
 ```python

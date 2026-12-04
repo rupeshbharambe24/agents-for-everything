@@ -25,7 +25,7 @@ Evaluates agent outputs during CI regressions, prompt optimization, and quality 
 ```bash
 afe add evaluation/llm-judge          # copy this agent (and the agents it uses) into ./agents
 afe info evaluation/llm-judge         # manifest, tools, safety level
-afe test evaluation/llm-judge         # run its 52 offline eval cases (62 total; --live for all)
+afe test evaluation/llm-judge         # run its 52 offline eval cases (62 total)
 ```
 
 ```python

@@ -25,7 +25,7 @@ Screens inputs and generated outputs for prohibited or harmful content categorie
 ```bash
 afe add guardrails/content-moderator          # copy this agent (and the agents it uses) into ./agents
 afe info guardrails/content-moderator         # manifest, tools, safety level
-afe test guardrails/content-moderator         # run its 53 offline eval cases (64 total; --live for all)
+afe test guardrails/content-moderator         # run its 53 offline eval cases (64 total)
 ```
 
 ```python

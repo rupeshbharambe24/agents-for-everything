@@ -25,7 +25,7 @@ Matches query terms against stored memory records and returns top-k ranked match
 ```bash
 afe add memory/memory-retriever          # copy this agent (and the agents it uses) into ./agents
 afe info memory/memory-retriever         # manifest, tools, safety level
-afe test memory/memory-retriever         # run its 54 offline eval cases (65 total; --live for all)
+afe test memory/memory-retriever         # run its 54 offline eval cases (65 total)
 ```
 
 ```python

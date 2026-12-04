@@ -25,7 +25,7 @@ Lets users complete structured forms hands-free or in local languages by composi
 ```bash
 afe add voice/voice-form-filler          # copy this agent (and the agents it uses) into ./agents
 afe info voice/voice-form-filler         # manifest, tools, safety level
-afe test voice/voice-form-filler         # run its 50 offline eval cases (61 total; --live for all)
+afe test voice/voice-form-filler         # run its 50 offline eval cases (61 total)
 ```
 
 ```python

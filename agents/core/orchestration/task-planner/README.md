@@ -25,7 +25,7 @@ Decomposes complex multi-step goals into an acyclic execution plan (DAG) of atom
 ```bash
 afe add orchestration/task-planner          # copy this agent (and the agents it uses) into ./agents
 afe info orchestration/task-planner         # manifest, tools, safety level
-afe test orchestration/task-planner         # run its 53 offline eval cases (63 total; --live for all)
+afe test orchestration/task-planner         # run its 53 offline eval cases (63 total)
 ```
 
 ```python

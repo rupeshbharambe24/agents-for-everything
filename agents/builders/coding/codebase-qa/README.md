@@ -25,7 +25,7 @@ Searches source files via semantic search and returns grounded answers citing fi
 ```bash
 afe add coding/codebase-qa          # copy this agent (and the agents it uses) into ./agents
 afe info coding/codebase-qa         # manifest, tools, safety level
-afe test coding/codebase-qa         # run its 53 offline eval cases (62 total; --live for all)
+afe test coding/codebase-qa         # run its 53 offline eval cases (62 total)
 ```
 
 ```python

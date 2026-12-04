@@ -25,7 +25,7 @@ Coordinates root-cause diagnosis, test creation, and diff review into a verified
 ```bash
 afe add coding/bug-fixer          # copy this agent (and the agents it uses) into ./agents
 afe info coding/bug-fixer         # manifest, tools, safety level
-afe test coding/bug-fixer         # run its 51 offline eval cases (61 total; --live for all)
+afe test coding/bug-fixer         # run its 51 offline eval cases (61 total)
 ```
 
 ```python

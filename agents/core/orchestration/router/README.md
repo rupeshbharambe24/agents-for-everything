@@ -25,7 +25,7 @@ Routes incoming natural-language requests to the right specialized agent ID and 
 ```bash
 afe add orchestration/router          # copy this agent (and the agents it uses) into ./agents
 afe info orchestration/router         # manifest, tools, safety level
-afe test orchestration/router         # run its 55 offline eval cases (64 total; --live for all)
+afe test orchestration/router         # run its 55 offline eval cases (64 total)
 ```
 
 ```python

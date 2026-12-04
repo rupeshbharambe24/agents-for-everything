@@ -25,7 +25,7 @@ Writes clean unit tests verifying happy paths, boundary cases, and error paths.
 ```bash
 afe add coding/test-writer          # copy this agent (and the agents it uses) into ./agents
 afe info coding/test-writer         # manifest, tools, safety level
-afe test coding/test-writer         # run its 51 offline eval cases (61 total; --live for all)
+afe test coding/test-writer         # run its 51 offline eval cases (61 total)
 ```
 
 ```python

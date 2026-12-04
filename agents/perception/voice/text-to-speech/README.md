@@ -25,7 +25,7 @@ Synthesizes spoken responses, read-backs, and multilingual confirmations from te
 ```bash
 afe add voice/text-to-speech          # copy this agent (and the agents it uses) into ./agents
 afe info voice/text-to-speech         # manifest, tools, safety level
-afe test voice/text-to-speech         # run its 50 offline eval cases (58 total; --live for all)
+afe test voice/text-to-speech         # run its 50 offline eval cases (58 total)
 ```
 
 ```python

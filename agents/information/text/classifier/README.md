@@ -25,7 +25,7 @@ Categorizes tickets, emails, clauses, or intents into exact predefined labels.
 ```bash
 afe add text/classifier          # copy this agent (and the agents it uses) into ./agents
 afe info text/classifier         # manifest, tools, safety level
-afe test text/classifier         # run its 51 offline eval cases (63 total; --live for all)
+afe test text/classifier         # run its 51 offline eval cases (63 total)
 ```
 
 ```python

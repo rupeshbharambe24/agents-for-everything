@@ -25,7 +25,7 @@ Polishes drafts prior to publication or email sending.
 ```bash
 afe add text/proofreader          # copy this agent (and the agents it uses) into ./agents
 afe info text/proofreader         # manifest, tools, safety level
-afe test text/proofreader         # run its 53 offline eval cases (64 total; --live for all)
+afe test text/proofreader         # run its 53 offline eval cases (64 total)
 ```
 
 ```python

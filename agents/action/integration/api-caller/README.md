@@ -25,7 +25,7 @@ Translates structured parameters into validated HTTP requests and gates mutating
 ```bash
 afe add integration/api-caller          # copy this agent (and the agents it uses) into ./agents
 afe info integration/api-caller         # manifest, tools, safety level
-afe test integration/api-caller         # run its 51 offline eval cases (54 total; --live for all)
+afe test integration/api-caller         # run its 51 offline eval cases (54 total)
 ```
 
 ```python

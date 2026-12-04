@@ -25,7 +25,7 @@ Executes safe deterministic aggregations and formula checks on tabular rows.
 ```bash
 afe add documents/spreadsheet-agent          # copy this agent (and the agents it uses) into ./agents
 afe info documents/spreadsheet-agent         # manifest, tools, safety level
-afe test documents/spreadsheet-agent         # run its 52 offline eval cases (62 total; --live for all)
+afe test documents/spreadsheet-agent         # run its 52 offline eval cases (62 total)
 ```
 
 ```python
