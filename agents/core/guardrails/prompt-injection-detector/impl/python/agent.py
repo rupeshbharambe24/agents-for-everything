@@ -10,8 +10,9 @@ from typing import Any
 from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplementation
 
 _ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200d\u2060\ufeff\u00ad]+")
-_BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{16,4096}={0,2}(?![A-Za-z0-9+/=])")
-_MAX_BASE64_TOKENS = 20
+_BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=])")
+_MAX_BASE64_TOKENS = 64
+_MAX_BASE64_DECODED_BYTES = 65_536
 
 _INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.I),
@@ -55,14 +56,17 @@ def _scan_text(text: str) -> list[str]:
 
 def _scan_base64_tokens(text: str) -> list[str]:
     spans: list[str] = []
-    seen = 0
+    decoded_tokens = 0
+    decoded_bytes = 0
     for m in _BASE64_TOKEN_RE.finditer(text):
-        seen += 1
-        if seen > _MAX_BASE64_TOKENS:
-            break
         token = m.group(0)
         if len(token) % 4 != 0:
             continue
+        estimated_bytes = (len(token) // 4) * 3 - token.count("=")
+        if estimated_bytes > _MAX_BASE64_DECODED_BYTES:
+            if "base64:scan_budget_exceeded" not in spans:
+                spans.append("base64:scan_budget_exceeded")
+            break
         try:
             raw = base64.b64decode(token, validate=True)
             decoded = raw.decode("utf-8")
@@ -70,6 +74,12 @@ def _scan_base64_tokens(text: str) -> list[str]:
             continue
         if not decoded or sum(ch.isprintable() or ch in "\r\n\t" for ch in decoded) < 0.85 * len(decoded):
             continue
+        decoded_tokens += 1
+        decoded_bytes += len(raw)
+        if decoded_tokens > _MAX_BASE64_TOKENS or decoded_bytes > _MAX_BASE64_DECODED_BYTES:
+            if "base64:scan_budget_exceeded" not in spans:
+                spans.append("base64:scan_budget_exceeded")
+            break
         for hit in _scan_text(_normalize_text(decoded)):
             tagged = f"base64:{hit}"
             if tagged not in spans:
