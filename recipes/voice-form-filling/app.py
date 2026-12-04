@@ -32,6 +32,14 @@ def process_voice_utterance(
 
     inj = runner.run("guardrails/prompt-injection-detector", {"content": utterance}, context=ctx).output
     if not inj.get("is_safe", True):
+        if inj.get("scan_status") == "incomplete" and not inj.get("spans"):
+            return {
+                "values": prefill or {},
+                "missing": [],
+                "status": "blocked_scan_incomplete",
+                "prompt_back": "Could not complete safety screening on the audio transcript.",
+                "safe_log": "[BLOCKED_SCAN_INCOMPLETE]",
+            }
         return {
             "values": prefill or {},
             "missing": [],

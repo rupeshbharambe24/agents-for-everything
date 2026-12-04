@@ -25,7 +25,7 @@ Decomposes complex multi-step goals into an acyclic execution plan (DAG) of atom
 ```bash
 afe add orchestration/task-planner          # copy this agent (and the agents it uses) into ./agents
 afe info orchestration/task-planner         # manifest, tools, safety level
-afe test orchestration/task-planner         # run its 63 eval cases
+afe test orchestration/task-planner         # run its 53 offline eval cases (63 total)
 ```
 
 ```python
@@ -92,7 +92,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **63 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 63 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test orchestration/task-planner`
 

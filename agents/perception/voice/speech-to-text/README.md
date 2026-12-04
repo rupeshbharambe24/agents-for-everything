@@ -25,7 +25,7 @@ Converts audio streams or files into clean Transcript JSON across English and In
 ```bash
 afe add voice/speech-to-text          # copy this agent (and the agents it uses) into ./agents
 afe info voice/speech-to-text         # manifest, tools, safety level
-afe test voice/speech-to-text         # run its 62 eval cases
+afe test voice/speech-to-text         # run its 52 offline eval cases (62 total)
 ```
 
 ```python
@@ -91,7 +91,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **62 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **52 offline / 62 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test voice/speech-to-text`
 

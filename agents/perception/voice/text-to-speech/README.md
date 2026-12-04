@@ -25,7 +25,7 @@ Synthesizes spoken responses, read-backs, and multilingual confirmations from te
 ```bash
 afe add voice/text-to-speech          # copy this agent (and the agents it uses) into ./agents
 afe info voice/text-to-speech         # manifest, tools, safety level
-afe test voice/text-to-speech         # run its 58 eval cases
+afe test voice/text-to-speech         # run its 50 offline eval cases (58 total)
 ```
 
 ```python
@@ -93,7 +93,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **58 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **50 offline / 58 total test cases** (8 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test voice/text-to-speech`
 

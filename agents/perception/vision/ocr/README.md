@@ -25,7 +25,7 @@ Converts document images and scanned receipts into clean text and structured lay
 ```bash
 afe add vision/ocr          # copy this agent (and the agents it uses) into ./agents
 afe info vision/ocr         # manifest, tools, safety level
-afe test vision/ocr         # run its 63 eval cases
+afe test vision/ocr         # run its 53 offline eval cases (63 total)
 ```
 
 ```python
@@ -91,7 +91,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **63 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 63 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test vision/ocr`
 

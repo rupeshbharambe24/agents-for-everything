@@ -25,7 +25,7 @@ Coordinates STT, command parsing, and TTS output in interactive voice sessions.
 ```bash
 afe add voice/realtime-voice-assistant          # copy this agent (and the agents it uses) into ./agents
 afe info voice/realtime-voice-assistant         # manifest, tools, safety level
-afe test voice/realtime-voice-assistant         # run its 60 eval cases
+afe test voice/realtime-voice-assistant         # run its 50 offline eval cases (60 total)
 ```
 
 ```python
@@ -100,7 +100,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **60 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **50 offline / 60 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test voice/realtime-voice-assistant`
 

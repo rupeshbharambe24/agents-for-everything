@@ -25,7 +25,7 @@ Writes clean unit tests verifying happy paths, boundary cases, and error paths.
 ```bash
 afe add coding/test-writer          # copy this agent (and the agents it uses) into ./agents
 afe info coding/test-writer         # manifest, tools, safety level
-afe test coding/test-writer         # run its 61 eval cases
+afe test coding/test-writer         # run its 51 offline eval cases (61 total)
 ```
 
 ```python
@@ -95,7 +95,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **61 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **51 offline / 61 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test coding/test-writer`
 

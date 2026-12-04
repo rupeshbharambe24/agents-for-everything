@@ -25,7 +25,7 @@ Flags concrete defects like hardcoded secrets, eval/exec, SQL string interpolati
 ```bash
 afe add coding/code-reviewer          # copy this agent (and the agents it uses) into ./agents
 afe info coding/code-reviewer         # manifest, tools, safety level
-afe test coding/code-reviewer         # run its 66 eval cases
+afe test coding/code-reviewer         # run its 53 offline eval cases (66 total)
 ```
 
 ```python
@@ -92,7 +92,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **66 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 66 total test cases** (13 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test coding/code-reviewer`
 

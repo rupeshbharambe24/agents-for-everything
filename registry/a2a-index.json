@@ -21907,6 +21907,14 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "scan_status": {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "incomplete"
+                ],
+                "description": "Indicates whether bounded content inspection completed; incomplete scans fail closed with is_safe=false."
               }
             }
           }
@@ -21918,7 +21926,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:b43ba79188a31924dd391768c03bd789669f8b32be18a887cb584ae0030ebb77"
+        "digest": "sha256:d5790d6f3aff2459e73966f0451f7e949f2d71d4eac2d8579fecb73947fd9d62"
       },
       "url": "agents/core/guardrails/prompt-injection-detector/"
     },

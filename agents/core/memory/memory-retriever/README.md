@@ -25,7 +25,7 @@ Matches query terms against stored memory records and returns top-k ranked match
 ```bash
 afe add memory/memory-retriever          # copy this agent (and the agents it uses) into ./agents
 afe info memory/memory-retriever         # manifest, tools, safety level
-afe test memory/memory-retriever         # run its 65 eval cases
+afe test memory/memory-retriever         # run its 54 offline eval cases (65 total)
 ```
 
 ```python
@@ -94,7 +94,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **65 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **54 offline / 65 total test cases** (11 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test memory/memory-retriever`
 

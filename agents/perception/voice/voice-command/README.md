@@ -25,7 +25,7 @@ Interprets short natural spoken commands against an allowlisted set of applicati
 ```bash
 afe add voice/voice-command          # copy this agent (and the agents it uses) into ./agents
 afe info voice/voice-command         # manifest, tools, safety level
-afe test voice/voice-command         # run its 67 eval cases
+afe test voice/voice-command         # run its 55 offline eval cases (67 total)
 ```
 
 ```python
@@ -94,7 +94,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **67 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **55 offline / 67 total test cases** (12 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test voice/voice-command`
 

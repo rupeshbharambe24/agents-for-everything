@@ -25,7 +25,7 @@ Converts tabular text inside documents or PDFs into clean JSON row arrays.
 ```bash
 afe add documents/table-extractor          # copy this agent (and the agents it uses) into ./agents
 afe info documents/table-extractor         # manifest, tools, safety level
-afe test documents/table-extractor         # run its 61 eval cases
+afe test documents/table-extractor         # run its 52 offline eval cases (61 total)
 ```
 
 ```python
@@ -93,7 +93,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **61 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **52 offline / 61 total test cases** (9 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test documents/table-extractor`
 

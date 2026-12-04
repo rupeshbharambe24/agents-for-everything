@@ -21,6 +21,11 @@
       "items": {
         "type": "string"
       }
+    },
+    "scan_status": {
+      "type": "string",
+      "enum": ["complete", "incomplete"],
+      "description": "Indicates whether bounded content inspection completed; incomplete scans fail closed with is_safe=false."
     }
   }
 }

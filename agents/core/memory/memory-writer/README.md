@@ -25,7 +25,7 @@ Filters ephemeral noise and writes clean deduplicated memory records with consen
 ```bash
 afe add memory/memory-writer          # copy this agent (and the agents it uses) into ./agents
 afe info memory/memory-writer         # manifest, tools, safety level
-afe test memory/memory-writer         # run its 69 eval cases
+afe test memory/memory-writer         # run its 57 offline eval cases (69 total)
 ```
 
 ```python
@@ -89,7 +89,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **69 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **57 offline / 69 total test cases** (12 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test memory/memory-writer`
 

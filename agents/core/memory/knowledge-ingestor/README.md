@@ -25,7 +25,7 @@ Splits raw documents into deterministic overlapping chunks with provenance IDs f
 ```bash
 afe add memory/knowledge-ingestor          # copy this agent (and the agents it uses) into ./agents
 afe info memory/knowledge-ingestor         # manifest, tools, safety level
-afe test memory/knowledge-ingestor         # run its 69 eval cases
+afe test memory/knowledge-ingestor         # run its 61 offline eval cases (69 total)
 ```
 
 ```python
@@ -95,7 +95,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **69 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **61 offline / 69 total test cases** (8 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test memory/knowledge-ingestor`
 
