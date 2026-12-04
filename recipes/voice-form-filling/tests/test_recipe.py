@@ -48,6 +48,14 @@ class VoiceFormFillingRecipeTest(unittest.TestCase):
         )
         self.assertEqual(injected["status"], "blocked_injection")
 
+        oversized_b64 = "A" * 88_000
+        incomplete = process_voice_utterance(
+            f"attachment: {oversized_b64}",
+            schema,
+            provider_name="mock",
+        )
+        self.assertEqual(incomplete["status"], "blocked_scan_incomplete")
+
 
 if __name__ == "__main__":
     unittest.main()

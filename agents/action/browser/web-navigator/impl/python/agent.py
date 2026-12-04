@@ -8,6 +8,12 @@ class BrowserOperatorAgent(BaseAgentImplementation):
         if page_text:
             inj = runner.call_agent("guardrails/prompt-injection-detector", {"content": page_text})
             if not inj.get("is_safe", True):
+                if inj.get("scan_status") == "incomplete" and not inj.get("spans"):
+                    return {
+                        "status": "halted_scan_incomplete",
+                        "trace_steps": ["Halted before navigation: page scan incomplete (inspection budget exceeded)"],
+                        "injection_safe": False,
+                    }
                 return {"status": "halted_prompt_injection", "trace_steps": ["Blocked untrusted page instruction"], "injection_safe": False}
         nav = runner.call_tool("afe/browser", {"action": "navigate", "url": input_data["start_url"]})
         if "submit" in str(input_data["goal"]).lower():
