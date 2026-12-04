@@ -25,7 +25,7 @@ Detects indirect prompt injection attempts before untrusted data reaches downstr
 ```bash
 afe add guardrails/prompt-injection-detector          # copy this agent (and the agents it uses) into ./agents
 afe info guardrails/prompt-injection-detector         # manifest, tools, safety level
-afe test guardrails/prompt-injection-detector         # run its 74 offline eval cases (84 total)
+afe test guardrails/prompt-injection-detector         # run its 75 offline eval cases (85 total)
 ```
 
 ```python
@@ -64,6 +64,7 @@ flowchart LR
 | `is_safe` | `boolean` | ✅ |  |
 | `risk_score` | `number` | ✅ | min 0; max 1 |
 | `spans` | array of `string` | ✅ |  |
+| `scan_status` | `string` |  | Indicates whether bounded content inspection completed; incomplete scans fail closed with is_safe=false.; one of `complete`, `incomplete` |
 
 ## 🔗 Composes with
 
@@ -90,7 +91,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **74 offline / 84 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **75 offline / 85 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test guardrails/prompt-injection-detector`
 
