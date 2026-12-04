@@ -25,7 +25,7 @@ Routes tickets to billing, technical, shipping, or escalation queues with priori
 ```bash
 afe add support/ticket-triager          # copy this agent (and the agents it uses) into ./agents
 afe info support/ticket-triager         # manifest, tools, safety level
-afe test support/ticket-triager         # run its 68 eval cases
+afe test support/ticket-triager         # run its 56 offline eval cases (68 total; --live for all)
 ```
 
 ```python
@@ -93,7 +93,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **68 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **56 offline / 68 total test cases** (12 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test support/ticket-triager`
 

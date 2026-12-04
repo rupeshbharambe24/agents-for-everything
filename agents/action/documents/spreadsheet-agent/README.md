@@ -25,7 +25,7 @@ Executes safe deterministic aggregations and formula checks on tabular rows.
 ```bash
 afe add documents/spreadsheet-agent          # copy this agent (and the agents it uses) into ./agents
 afe info documents/spreadsheet-agent         # manifest, tools, safety level
-afe test documents/spreadsheet-agent         # run its 62 eval cases
+afe test documents/spreadsheet-agent         # run its 52 offline eval cases (62 total; --live for all)
 ```
 
 ```python
@@ -94,7 +94,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **62 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **52 offline / 62 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test documents/spreadsheet-agent`
 

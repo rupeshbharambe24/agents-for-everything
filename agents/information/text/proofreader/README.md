@@ -25,7 +25,7 @@ Polishes drafts prior to publication or email sending.
 ```bash
 afe add text/proofreader          # copy this agent (and the agents it uses) into ./agents
 afe info text/proofreader         # manifest, tools, safety level
-afe test text/proofreader         # run its 64 eval cases
+afe test text/proofreader         # run its 53 offline eval cases (64 total; --live for all)
 ```
 
 ```python
@@ -88,7 +88,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **64 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 64 total test cases** (11 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test text/proofreader`
 

@@ -25,7 +25,7 @@ Categorizes tickets, emails, clauses, or intents into exact predefined labels.
 ```bash
 afe add text/classifier          # copy this agent (and the agents it uses) into ./agents
 afe info text/classifier         # manifest, tools, safety level
-afe test text/classifier         # run its 63 eval cases
+afe test text/classifier         # run its 51 offline eval cases (63 total; --live for all)
 ```
 
 ```python
@@ -89,7 +89,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **63 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **51 offline / 63 total test cases** (12 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test text/classifier`
 

@@ -25,7 +25,7 @@ Coordinates multi-step agent execution across atomic workers declared in uses_ag
 ```bash
 afe add orchestration/supervisor          # copy this agent (and the agents it uses) into ./agents
 afe info orchestration/supervisor         # manifest, tools, safety level
-afe test orchestration/supervisor         # run its 61 eval cases
+afe test orchestration/supervisor         # run its 53 offline eval cases (61 total; --live for all)
 ```
 
 ```python
@@ -94,7 +94,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **61 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 61 total test cases** (8 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test orchestration/supervisor`
 

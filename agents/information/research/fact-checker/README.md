@@ -25,7 +25,7 @@ Checks factual accuracy of claims and attaches supporting citations.
 ```bash
 afe add research/fact-checker          # copy this agent (and the agents it uses) into ./agents
 afe info research/fact-checker         # manifest, tools, safety level
-afe test research/fact-checker         # run its 65 eval cases
+afe test research/fact-checker         # run its 52 offline eval cases (65 total; --live for all)
 ```
 
 ```python
@@ -93,7 +93,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **65 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **52 offline / 65 total test cases** (13 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test research/fact-checker`
 

@@ -117,10 +117,23 @@ def legacy_body(path: Path) -> str:
     return rest
 
 
-def count_lines(path: Path) -> int:
+def count_cases(path: Path) -> tuple[int, int]:
+    """Return (total_cases, offline_cases) from an evals/cases.jsonl file."""
     if not path.exists():
-        return 0
-    return sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+        return 0, 0
+    total = 0
+    offline = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        total += 1
+        try:
+            obj = json.loads(line)
+            if not (isinstance(obj, dict) and obj.get("live_only")):
+                offline += 1
+        except json.JSONDecodeError:
+            offline += 1
+    return total, offline
 
 
 def mermaid_label(text: str) -> str:
@@ -246,7 +259,17 @@ def build_agents(agents, teams, recipes, servers) -> int:
         emoji = CATEGORY_EMOJI.get(a.category, "🤖")
         cat_title = cat_titles.get(a.category, a.category.replace("-", " ").title())
         root = rel(d, ROOT)
-        n_cases = count_lines(d / "evals" / "cases.jsonl")
+        n_cases, n_offline = count_cases(d / "evals" / "cases.jsonl")
+        case_comment = (
+            f"run its {n_offline} offline eval cases ({n_cases} total; --live for all)"
+            if n_offline < n_cases
+            else f"run its {n_cases} eval cases"
+        )
+        case_summary = (
+            f"**{n_offline} offline / {n_cases} total test cases** ({n_cases - n_offline} `live_only`)"
+            if n_offline < n_cases
+            else f"**{n_cases} test cases**"
+        )
         safety_name, safety_ctrl = SAFETY_TEXT.get(a.safety_level, ("", ""))
 
         L: list[str] = [BEGIN, ""]
@@ -285,7 +308,7 @@ def build_agents(agents, teams, recipes, servers) -> int:
         L += ["## 🚀 Quick start", "", "```bash",
               f"afe add {a.id}          # copy this agent (and the agents it uses) into ./agents",
               f"afe info {a.id}         # manifest, tools, safety level",
-              f"afe test {a.id}         # run its {n_cases} eval cases",
+              f"afe test {a.id}         # {case_comment}",
               "```", "",
               "```python",
               "from agents_for_everything import AgentRunner",
@@ -368,7 +391,7 @@ def build_agents(agents, teams, recipes, servers) -> int:
         # Evaluation & model
         targets = ", ".join(f"{k} ≥ {v}" for k, v in a.eval_targets.items()) or "see eval.yaml"
         L += ["## 📏 Evaluation", "",
-              f"- **{n_cases} test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).",
+              f"- {case_summary} in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).",
               f"- **Targets:** {targets} ([`eval.yaml`](evals/eval.yaml)).",
               f"- **Run:** `afe test {a.id}`", "",
               "## 🧠 Model requirements", "",

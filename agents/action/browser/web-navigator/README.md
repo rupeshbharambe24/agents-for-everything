@@ -25,7 +25,7 @@ Navigates web workflows step by step, screens page content for prompt injections
 ```bash
 afe add browser/web-navigator          # copy this agent (and the agents it uses) into ./agents
 afe info browser/web-navigator         # manifest, tools, safety level
-afe test browser/web-navigator         # run its 63 eval cases
+afe test browser/web-navigator         # run its 51 offline eval cases (63 total; --live for all)
 ```
 
 ```python
@@ -101,7 +101,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **63 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **51 offline / 63 total test cases** (12 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test browser/web-navigator`
 

@@ -25,7 +25,7 @@ Coordinates root-cause diagnosis, test creation, and diff review into a verified
 ```bash
 afe add coding/bug-fixer          # copy this agent (and the agents it uses) into ./agents
 afe info coding/bug-fixer         # manifest, tools, safety level
-afe test coding/bug-fixer         # run its 61 eval cases
+afe test coding/bug-fixer         # run its 51 offline eval cases (61 total; --live for all)
 ```
 
 ```python
@@ -98,7 +98,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **61 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **51 offline / 61 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test coding/bug-fixer`
 

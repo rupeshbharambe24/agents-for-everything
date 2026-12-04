@@ -25,7 +25,7 @@ Extracts names, ISO dates, PIN codes, emails, phones, and multilingual numbers (
 ```bash
 afe add text/structured-extractor          # copy this agent (and the agents it uses) into ./agents
 afe info text/structured-extractor         # manifest, tools, safety level
-afe test text/structured-extractor         # run its 67 eval cases
+afe test text/structured-extractor         # run its 55 offline eval cases (67 total; --live for all)
 ```
 
 ```python
@@ -91,7 +91,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **67 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **55 offline / 67 total test cases** (12 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test text/structured-extractor`
 

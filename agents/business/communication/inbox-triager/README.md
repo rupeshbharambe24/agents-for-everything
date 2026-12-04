@@ -25,7 +25,7 @@ Triage incoming email batches by urgency and actionability without sending repli
 ```bash
 afe add communication/inbox-triager          # copy this agent (and the agents it uses) into ./agents
 afe info communication/inbox-triager         # manifest, tools, safety level
-afe test communication/inbox-triager         # run its 66 eval cases
+afe test communication/inbox-triager         # run its 53 offline eval cases (66 total; --live for all)
 ```
 
 ```python
@@ -93,7 +93,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **66 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 66 total test cases** (13 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test communication/inbox-triager`
 

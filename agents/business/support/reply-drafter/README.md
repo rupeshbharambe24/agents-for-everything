@@ -25,7 +25,7 @@ Uses RAG Q&A over help docs to assemble polite, accurate draft replies.
 ```bash
 afe add support/reply-drafter          # copy this agent (and the agents it uses) into ./agents
 afe info support/reply-drafter         # manifest, tools, safety level
-afe test support/reply-drafter         # run its 62 eval cases
+afe test support/reply-drafter         # run its 52 offline eval cases (62 total; --live for all)
 ```
 
 ```python
@@ -94,7 +94,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **62 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **52 offline / 62 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test support/reply-drafter`
 

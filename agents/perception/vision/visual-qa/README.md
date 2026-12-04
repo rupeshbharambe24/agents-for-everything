@@ -25,7 +25,7 @@ Inspects an image and answers factual visual questions without inventing unseen 
 ```bash
 afe add vision/visual-qa          # copy this agent (and the agents it uses) into ./agents
 afe info vision/visual-qa         # manifest, tools, safety level
-afe test vision/visual-qa         # run its 60 eval cases
+afe test vision/visual-qa         # run its 50 offline eval cases (60 total; --live for all)
 ```
 
 ```python
@@ -92,7 +92,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **60 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **50 offline / 60 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test vision/visual-qa`
 

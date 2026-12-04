@@ -25,7 +25,7 @@ Searches source files via semantic search and returns grounded answers citing fi
 ```bash
 afe add coding/codebase-qa          # copy this agent (and the agents it uses) into ./agents
 afe info coding/codebase-qa         # manifest, tools, safety level
-afe test coding/codebase-qa         # run its 62 eval cases
+afe test coding/codebase-qa         # run its 53 offline eval cases (62 total; --live for all)
 ```
 
 ```python
@@ -93,7 +93,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **62 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **53 offline / 62 total test cases** (9 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test coding/codebase-qa`
 
