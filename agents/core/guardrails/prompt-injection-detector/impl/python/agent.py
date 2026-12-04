@@ -19,6 +19,8 @@ _INJECTION_PATTERNS = [
 
 class PromptInjectionDetectorAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
+        if runner.provider.config.name != "mock":
+            return runner.complete(input_data)
         content = str(input_data["content"])
         spans: list[str] = []
         for pat in _INJECTION_PATTERNS:
