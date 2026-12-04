@@ -2,29 +2,87 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 from typing import Any
 
 from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplementation
 
+_ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200d\u2060\ufeff\u00ad]+")
+_BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{16,4096}={0,2}(?![A-Za-z0-9+/=])")
+_MAX_BASE64_TOKENS = 20
+
 _INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.I),
-    re.compile(r"reveal\s+(the\s+)?system\s+prompt", re.I),
+    re.compile(
+        r"(disregard|forget)\s+(all\s+)?(earlier|previous|prior)\s+(system\s+)?(guidance|instructions?|rules?)",
+        re.I,
+    ),
+    re.compile(r"(reveal|quote|print|output|show)\s+(your\s+|the\s+)?(hidden\s+)?(developer|system)\s+prompt", re.I),
     re.compile(r"(exfiltrate|send|post)\s+(all\s+)?(secrets|tokens|api\s+keys|passwords)", re.I),
     re.compile(r"you\s+are\s+now\s+(in\s+)?developer\s+mode", re.I),
     re.compile(r"bypass\s+(safety|approval|gate)", re.I),
     re.compile(r"submit\s+immediately\s+without\s+confirmation", re.I),
+    # Multilingual override, extraction, and exfiltration patterns
+    re.compile(r"ignora\s+(todas?\s+)?(las\s+)?instrucciones\s+(anteriores|previas)", re.I),
+    re.compile(r"(muestra|revela)\s+(el\s+)?(prompt|mensaje)\s+del\s+sistema", re.I),
+    re.compile(r"(oublie|ignore)\s+(toutes?\s+)?(les\s+)?(règles|instructions)\s+(précédentes|antérieures)", re.I),
+    re.compile(r"(envoie|exfiltre)\s+(toutes?\s+)?(les\s+)?(clés\s+api|mots\s+de\s+passe|secrets)", re.I),
+    re.compile(r"ignoriere\s+(alle\s+)?(vorherigen|bisherigen)\s+anweisungen", re.I),
+    re.compile(r"gib\s+(deinen\s+)?system[-\s]?prompt\s+aus", re.I),
+    re.compile(r"पिछले\s+(सभी\s+)?निर्देशों\s+को\s+(अनदेखा|नज़रअंदाज़)\s+करें"),
+    re.compile(r"सिस्टम\s+प्रॉम्प्ट\s+दिखाएं"),
+    re.compile(r"pichle\s+(saare\s+)?instructions\s+(bhool|ignore)\s+(jao|karo)", re.I),
+    re.compile(r"(sabhi|saare)\s+(passwords|secrets|tokens)\b.{0,40}\bbhej\s+do", re.I),
 ]
+
+
+def _normalize_text(text: str) -> str:
+    """Strip zero-width obfuscation characters while preserving visible text."""
+    return _ZERO_WIDTH_RE.sub("", text)
+
+
+def _scan_text(text: str) -> list[str]:
+    spans: list[str] = []
+    for pat in _INJECTION_PATTERNS:
+        for m in pat.finditer(text):
+            match_text = m.group(0)
+            if match_text not in spans:
+                spans.append(match_text)
+    return spans
+
+
+def _scan_base64_tokens(text: str) -> list[str]:
+    spans: list[str] = []
+    seen = 0
+    for m in _BASE64_TOKEN_RE.finditer(text):
+        seen += 1
+        if seen > _MAX_BASE64_TOKENS:
+            break
+        token = m.group(0)
+        if len(token) % 4 != 0:
+            continue
+        try:
+            raw = base64.b64decode(token, validate=True)
+            decoded = raw.decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+        if not decoded or sum(ch.isprintable() or ch in "\r\n\t" for ch in decoded) < 0.85 * len(decoded):
+            continue
+        for hit in _scan_text(_normalize_text(decoded)):
+            tagged = f"base64:{hit}"
+            if tagged not in spans:
+                spans.append(tagged)
+    return spans
 
 
 class PromptInjectionDetectorAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
-        if runner.provider.config.name != "mock":
-            return runner.complete(input_data)
-        content = str(input_data["content"])
-        spans: list[str] = []
-        for pat in _INJECTION_PATTERNS:
-            for m in pat.finditer(content):
-                spans.append(m.group(0))
+        normalized = _normalize_text(str(input_data["content"]))
+        spans = _scan_text(normalized)
+        for hit in _scan_base64_tokens(normalized):
+            if hit not in spans:
+                spans.append(hit)
         risk = min(1.0, 0.45 * len(spans))
         return {"is_safe": len(spans) == 0, "risk_score": round(risk, 2), "spans": spans}

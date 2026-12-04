@@ -21918,7 +21918,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:e0676b808ef94cb7328f7fc69d665ca23c4fafd7441a0bf6f454372635730c39"
+        "digest": "sha256:b43ba79188a31924dd391768c03bd789669f8b32be18a887cb584ae0030ebb77"
       },
       "url": "agents/core/guardrails/prompt-injection-detector/"
     },

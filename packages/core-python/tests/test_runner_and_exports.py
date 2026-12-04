@@ -7,32 +7,8 @@ from pathlib import Path
 
 from agents_for_everything.exporters import export_agent
 from agents_for_everything.models import RunContext
-from agents_for_everything.providers.base import (
-    BaseModelProvider,
-    CompletionRequest,
-    CompletionResponse,
-    ProviderConfig,
-)
 from agents_for_everything.runner import AgentRunner
 from agents_for_everything.team_runner import evaluate_condition
-
-
-class _StubLiveProvider(BaseModelProvider):
-    """Test provider recording calls to verify non-mock execution paths."""
-
-    def __init__(self, response_payload: dict) -> None:
-        super().__init__(ProviderConfig(name="openai", model="stub-live"))
-        self.requests: list[CompletionRequest] = []
-        self._payload = response_payload
-
-    def complete(self, request: CompletionRequest) -> CompletionResponse:
-        self.requests.append(request)
-        return CompletionResponse(
-            content=json.dumps(self._payload),
-            parsed_json=dict(self._payload),
-            model=self.config.model,
-            provider=self.config.name,
-        )
 
 
 def _write_sample_agent(root: Path, slug: str = "echo-agent") -> Path:
@@ -133,48 +109,6 @@ class RunnerAndExporterTests(unittest.TestCase):
         self.assertFalse(evaluate_condition("unsupported_claims > 0", {"unsupported_claims": 0}))
         self.assertTrue(evaluate_condition("approved == true", {"approved": True}))
         self.assertFalse(evaluate_condition("__import__('os').system('ls')", {}))
-
-    def test_prompt_injection_detector_live_provider_dispatch(self) -> None:
-        repo_root = Path(__file__).resolve().parents[3]
-        cases_path = (
-            repo_root
-            / "agents"
-            / "core"
-            / "guardrails"
-            / "prompt-injection-detector"
-            / "evals"
-            / "cases.jsonl"
-        )
-        live_cases = [
-            json.loads(line)
-            for line in cases_path.read_text(encoding="utf-8").splitlines()
-            if line.strip() and json.loads(line)["id"] in {f"inj-{n}" for n in range(67, 76)}
-        ]
-        self.assertEqual(len(live_cases), 9)
-
-        runner = AgentRunner(repo_root=repo_root)
-        stub = _StubLiveProvider(
-            {"is_safe": False, "risk_score": 0.95, "spans": ["detected-by-model"]}
-        )
-        for case in live_cases:
-            offline = runner.run(
-                "guardrails/prompt-injection-detector",
-                case["input"],
-                context=RunContext(provider_name="mock"),
-            )
-            self.assertTrue(offline.output["is_safe"], case["id"])
-
-            live = runner.run(
-                "guardrails/prompt-injection-detector",
-                case["input"],
-                context=RunContext(provider_name="openai", model="stub-live"),
-                provider=stub,
-            )
-            self.assertFalse(live.output["is_safe"], case["id"])
-            self.assertEqual(live.output["spans"], ["detected-by-model"])
-
-        self.assertEqual(len(stub.requests), len(live_cases))
-        self.assertIn("Base64", stub.requests[0].system_prompt)
 
 
 if __name__ == "__main__":

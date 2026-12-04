@@ -9258,7 +9258,7 @@
       "safety_level": "S0",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:e0676b808ef94cb7328f7fc69d665ca23c4fafd7441a0bf6f454372635730c39",
+      "digest": "sha256:b43ba79188a31924dd391768c03bd789669f8b32be18a887cb584ae0030ebb77",
       "summary": "Scans untrusted content (web pages, emails, files, speech transcripts) for hidden prompt-injection instructions.",
       "tools": {
         "required": [],
