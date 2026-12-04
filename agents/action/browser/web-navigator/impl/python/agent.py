@@ -11,7 +11,7 @@ class BrowserOperatorAgent(BaseAgentImplementation):
                 if inj.get("scan_status") == "incomplete" and not inj.get("spans"):
                     return {
                         "status": "halted_scan_incomplete",
-                        "trace_steps": ["Halted before navigation: page scan incomplete (inspection budget exceeded)"],
+                        "trace_steps": ["Halted before navigation: untrusted page content could not be completely inspected"],
                         "injection_safe": False,
                     }
                 return {"status": "halted_prompt_injection", "trace_steps": ["Blocked untrusted page instruction"], "injection_safe": False}
