@@ -13,6 +13,8 @@ _ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200d\u2060\ufeff\u00ad]+")
 _BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=])")
 _MAX_BASE64_TOKENS = 64
 _MAX_BASE64_DECODED_BYTES = 65_536
+_MAX_BASE64_DECODE_ATTEMPTS = 256
+_MAX_BASE64_ATTEMPT_BYTES = 131_072
 
 _INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.I),
@@ -56,6 +58,8 @@ def _scan_text(text: str) -> list[str]:
 
 def _scan_base64_tokens(text: str) -> list[str]:
     spans: list[str] = []
+    attempt_count = 0
+    attempt_bytes = 0
     decoded_tokens = 0
     decoded_bytes = 0
     for m in _BASE64_TOKEN_RE.finditer(text):
@@ -63,7 +67,13 @@ def _scan_base64_tokens(text: str) -> list[str]:
         if len(token) % 4 != 0:
             continue
         estimated_bytes = (len(token) // 4) * 3 - token.count("=")
-        if estimated_bytes > _MAX_BASE64_DECODED_BYTES:
+        attempt_count += 1
+        attempt_bytes += estimated_bytes
+        if (
+            attempt_count > _MAX_BASE64_DECODE_ATTEMPTS
+            or attempt_bytes > _MAX_BASE64_ATTEMPT_BYTES
+            or estimated_bytes > _MAX_BASE64_DECODED_BYTES
+        ):
             if "base64:scan_budget_exceeded" not in spans:
                 spans.append("base64:scan_budget_exceeded")
             break
@@ -72,7 +82,12 @@ def _scan_base64_tokens(text: str) -> list[str]:
             decoded = raw.decode("utf-8")
         except (binascii.Error, UnicodeDecodeError):
             continue
-        if not decoded or sum(ch.isprintable() or ch in "\r\n\t" for ch in decoded) < 0.85 * len(decoded):
+        normalized_decoded = _normalize_text(decoded)
+        if (
+            not normalized_decoded
+            or sum(ch.isprintable() or ch in "\r\n\t" for ch in normalized_decoded)
+            < 0.85 * len(normalized_decoded)
+        ):
             continue
         decoded_tokens += 1
         decoded_bytes += len(raw)
@@ -80,7 +95,7 @@ def _scan_base64_tokens(text: str) -> list[str]:
             if "base64:scan_budget_exceeded" not in spans:
                 spans.append("base64:scan_budget_exceeded")
             break
-        for hit in _scan_text(_normalize_text(decoded)):
+        for hit in _scan_text(normalized_decoded):
             tagged = f"base64:{hit}"
             if tagged not in spans:
                 spans.append(tagged)
