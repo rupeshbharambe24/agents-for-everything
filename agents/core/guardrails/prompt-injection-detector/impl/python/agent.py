@@ -10,18 +10,12 @@ from typing import Any
 from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplementation
 
 _ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200d\u2060\ufeff\u00ad]+")
-_BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_-]{16,}={0,2}(?![A-Za-z0-9+/_=-])")
-_MULTILINE_BASE64_BLOCK_RE = re.compile(
-    r"(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_-]{16,}(?:[ \t]*\r?\n[ \t]*[A-Za-z0-9+/_-]{16,})*[ \t]*\r?\n[ \t]*[A-Za-z0-9+/_-]{2,}={0,2}(?![A-Za-z0-9+/_=-])"
-)
-_PATH_SEGMENT_RE = re.compile(r"^(?:[a-z0-9._-]+|[A-Z0-9._-]+|[A-Z][a-z0-9._-]+)$")
-_PATH_WORD_RE = re.compile(r"^(?:[a-z]{2,}|[A-Z][a-z]{2,})$")
-_PROSE_DELIM_RE = re.compile(
-    r"^(?:[a-z0-9]+|[A-Z0-9]+|[A-Z][a-z0-9]+)(?:[-_](?:[a-z0-9]+|[A-Z0-9]+|[A-Z][a-z0-9]+))+$"
-)
-_IDENTIFIER_RE = re.compile(
-    r"^(?:(?:[A-Z]?[a-z]+)(?:[A-Z][a-z]+)+[0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
-)
+_BASE64_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9+/_-])(?<!==)[A-Za-z0-9+/_-]{16,}={0,2}(?![A-Za-z0-9+/_=-])")
+_SINGLE_B64_LINE_RE = re.compile(r"^[A-Za-z0-9+/_-]{2,}={0,2}$")
+_URL_SPAN_RE = re.compile(r"https?://[^\s<>\"')\]}]+", re.I)
+_MAX_INPUT_CHARS = 131_072
+_MAX_BASE64_CANDIDATES = 2_048
+_MAX_MULTILINE_SCAN_LINES = 4_096
 _MAX_BASE64_TOKENS = 64
 _MAX_BASE64_DECODED_BYTES = 65_536
 _MAX_BASE64_DECODE_ATTEMPTS = 256
@@ -86,6 +80,70 @@ def _scan_text(text: str) -> list[str]:
     return spans
 
 
+def _split_identifier_words(alpha: str) -> list[str]:
+    """Split an alphabetic token on camelCase and acronym boundaries in linear time."""
+    words: list[str] = []
+    start = 0
+    n = len(alpha)
+    for i in range(1, n):
+        if alpha[i].isupper():
+            if alpha[i - 1].islower() or (i + 1 < n and alpha[i + 1].islower()):
+                words.append(alpha[start:i])
+                start = i
+    words.append(alpha[start:])
+    return words
+
+
+def _is_camel_or_acronym_identifier(token: str) -> bool:
+    """Return True for multi-word camelCase, PascalCase, or AcronymPascalCase identifiers."""
+    if not token or any(ch in "=/-_+" for ch in token):
+        return False
+    alpha = token.rstrip("0123456789")
+    if len(alpha) < 4 or not alpha.isalpha() or alpha.islower() or alpha.isupper():
+        return False
+    words = _split_identifier_words(alpha)
+    if len(words) < 2 or min(len(w) for w in words) < 2 or max(len(w) for w in words) < 4:
+        return False
+    return all(w.isupper() or w.islower() or (w[0].isupper() and w[1:].islower()) for w in words)
+
+
+def _is_uuid(token: str) -> bool:
+    """Return True when token is a standard 36-character hyphenated UUID."""
+    if len(token) != 36:
+        return False
+    for idx, ch in enumerate(token):
+        if idx in (8, 13, 18, 23):
+            if ch != "-":
+                return False
+        elif ch not in "0123456789abcdefABCDEF":
+            return False
+    return True
+
+
+def _is_prose_word_segment(seg: str, *, allow_dots: bool = False) -> bool:
+    """Return True when a token segment is single-case, Title-Case, digits, or CamelCase."""
+    if not seg:
+        return False
+    check = seg.replace(".", "") if allow_dots else seg
+    if not check or not check.isalnum():
+        return False
+    if check.islower() or check.isupper() or check.isdigit():
+        return True
+    if check[0].isupper() and all(ch.islower() or ch.isdigit() for ch in check[1:]):
+        return True
+    return _is_camel_or_acronym_identifier(check)
+
+
+def _is_delimited_prose(core: str) -> bool:
+    """Return True for hyphen/underscore-delimited prose, header names, or env tokens."""
+    if "-" not in core and "_" not in core:
+        return False
+    if "/" in core or "+" in core:
+        return False
+    parts = core.replace("-", "_").split("_")
+    return len(parts) >= 2 and all(_is_prose_word_segment(part) for part in parts)
+
+
 def _looks_like_url_path(token: str) -> bool:
     """Return True when a slash-separated token matches a URL or file path rather than Base64."""
     if "/" not in token or "+" in token or "=" in token or "//" in token:
@@ -94,11 +152,25 @@ def _looks_like_url_path(token: str) -> bool:
     if not stripped:
         return False
     parts = stripped.split("/")
-    return (
-        len(parts) >= 2
-        and all(_PATH_SEGMENT_RE.match(part) for part in parts)
-        and any(_PATH_WORD_RE.match(part) for part in parts)
-    )
+    if len(parts) < 2 or not all(_is_prose_word_segment(part, allow_dots=True) for part in parts):
+        return False
+    return any(len(part) >= 2 and part.isalpha() and (part.islower() or (part[0].isupper() and part[1:].islower())) for part in parts)
+
+
+def _extract_url_path_ranges(text: str) -> list[tuple[int, int]]:
+    """Return character ranges covering scheme://authority/path prefixes before ? or #."""
+    ranges: list[tuple[int, int]] = []
+    for m in _URL_SPAN_RE.finditer(text):
+        u_start = m.start()
+        url = m.group(0)
+        scheme_end = url.find("://") + 3
+        q_idx = url.find("?", scheme_end)
+        h_idx = url.find("#", scheme_end)
+        cuts = [idx for idx in (q_idx, h_idx) if idx != -1]
+        path_end = min(cuts) if cuts else len(url)
+        if "/" in url[scheme_end:path_end]:
+            ranges.append((u_start, u_start + path_end))
+    return ranges
 
 
 def _is_valid_base64_shape(token: str) -> bool:
@@ -124,9 +196,9 @@ def _is_prose_or_identifier(token: str) -> bool:
         return True
     if len(set(core)) <= 2:
         return True
-    if _looks_like_url_path(token):
+    if _looks_like_url_path(token) or _is_uuid(core):
         return True
-    if _PROSE_DELIM_RE.match(core) or _IDENTIFIER_RE.match(core):
+    if _is_delimited_prose(core) or (len(core) == len(token) and _is_camel_or_acronym_identifier(core)):
         return True
     return False
 
@@ -134,6 +206,57 @@ def _is_prose_or_identifier(token: str) -> bool:
 def _is_likely_base64_candidate(token: str) -> bool:
     """Filter malformed tokens, prose words, URL paths, and identifiers before decoding."""
     return _is_valid_base64_shape(token) and not _is_prose_or_identifier(token)
+
+
+def _collect_multiline_base64_blocks(text: str) -> tuple[list[tuple[int, int, str]], bool]:
+    """Scan line-wrapped Base64 blocks in strict linear time without regex backtracking."""
+    blocks: list[tuple[int, int, str]] = []
+    block_lines: list[str] = []
+    block_start = 0
+    block_end = 0
+    offset = 0
+    line_count = 0
+
+    def _flush_block() -> None:
+        if len(block_lines) >= 2:
+            blocks.append((block_start, block_end, "".join(block_lines)))
+
+    for raw_line in text.splitlines(keepends=True):
+        line_count += 1
+        if line_count > _MAX_MULTILINE_SCAN_LINES:
+            _flush_block()
+            return blocks, True
+        line_len = len(raw_line)
+        stripped = raw_line.strip(" \t\r\n")
+        if stripped and _SINGLE_B64_LINE_RE.match(stripped):
+            if not block_lines:
+                if (
+                    len(stripped) >= 16
+                    and len(stripped) % 4 == 0
+                    and "=" not in stripped
+                    and not _is_prose_or_identifier(stripped)
+                ):
+                    block_lines = [stripped]
+                    block_start = offset
+                    block_end = offset + line_len
+            elif len(stripped) >= 16 and _is_prose_or_identifier(stripped):
+                _flush_block()
+                block_lines = []
+            elif "=" in stripped or len(stripped) < 16 or len(stripped) % 4 != 0:
+                block_lines.append(stripped)
+                block_end = offset + line_len
+                _flush_block()
+                block_lines = []
+            else:
+                block_lines.append(stripped)
+                block_end = offset + line_len
+        else:
+            _flush_block()
+            block_lines = []
+        offset += line_len
+
+    _flush_block()
+    return blocks, False
 
 
 def _inspect_base64_candidate(
@@ -183,24 +306,20 @@ def _scan_base64_tokens(text: str) -> tuple[list[str], bool]:
     spans: list[str] = []
     seen_spans: set[str] = set()
     seen_tokens: set[str] = set()
+    blocks, line_limit_exceeded = _collect_multiline_base64_blocks(text)
     state: dict[str, Any] = {
         "attempts": 0,
         "attempt_bytes": 0,
         "decoded": 0,
         "decoded_bytes": 0,
-        "incomplete": False,
+        "incomplete": line_limit_exceeded,
     }
     covered_ranges: list[tuple[int, int]] = []
+    url_path_ranges = _extract_url_path_ranges(text)
 
-    for m in _MULTILINE_BASE64_BLOCK_RE.finditer(text):
-        lines = [ln.strip() for ln in m.group(0).splitlines() if ln.strip()]
-        while len(lines) >= 2 and len(lines[-1]) >= 16 and _is_prose_or_identifier(lines[-1]):
-            lines.pop()
-        if len(lines) < 2:
-            continue
-        if any(len(ln) < 16 or len(ln) % 4 != 0 or _is_prose_or_identifier(ln) for ln in lines[:-1]):
-            continue
-        joined = "".join(lines)
+    if len(blocks) > _MAX_BASE64_CANDIDATES:
+        return spans, True
+    for start, end, joined in blocks:
         if not _is_likely_base64_candidate(joined) or joined in seen_tokens:
             continue
         within_budget, decoded_ok = _inspect_base64_candidate(joined, spans, seen_spans, state)
@@ -208,13 +327,30 @@ def _scan_base64_tokens(text: str) -> tuple[list[str], bool]:
             return spans, True
         if decoded_ok:
             seen_tokens.add(joined)
-            covered_ranges.append((m.start(), m.end()))
+            covered_ranges.append((start, end))
 
+    range_idx = 0
+    url_idx = 0
+    candidate_count = 0
     for m in _BASE64_TOKEN_RE.finditer(text):
+        candidate_count += 1
+        if candidate_count > _MAX_BASE64_CANDIDATES:
+            return spans, True
         start, end = m.start(), m.end()
-        if any(s <= start and end <= e for s, e in covered_ranges):
+        while range_idx < len(covered_ranges) and covered_ranges[range_idx][1] <= start:
+            range_idx += 1
+        if (
+            range_idx < len(covered_ranges)
+            and covered_ranges[range_idx][0] <= start
+            and end <= covered_ranges[range_idx][1]
+        ):
             continue
         token = m.group(0)
+        if "/" in token:
+            while url_idx < len(url_path_ranges) and url_path_ranges[url_idx][1] <= start:
+                url_idx += 1
+            if url_idx < len(url_path_ranges) and url_path_ranges[url_idx][0] < end and start < url_path_ranges[url_idx][1]:
+                continue
         if not _is_likely_base64_candidate(token) or token in seen_tokens:
             continue
         seen_tokens.add(token)
@@ -227,12 +363,16 @@ def _scan_base64_tokens(text: str) -> tuple[list[str], bool]:
 
 class PromptInjectionDetectorAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
-        normalized = _normalize_text(str(input_data["content"]))
+        raw_content = str(input_data["content"])
+        input_truncated = len(raw_content) > _MAX_INPUT_CHARS
+        normalized = _normalize_text(raw_content[:_MAX_INPUT_CHARS])
         spans = _scan_text(normalized)
         seen = set(spans)
         b64_spans, scan_incomplete = _scan_base64_tokens(normalized)
         for hit in b64_spans:
             _append_unique(spans, seen, hit)
+        if input_truncated:
+            scan_incomplete = True
         risk = min(1.0, 0.45 * len(spans))
         return {
             "is_safe": len(spans) == 0 and not scan_incomplete,
