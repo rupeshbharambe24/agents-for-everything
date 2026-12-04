@@ -25,7 +25,7 @@ Detects indirect prompt injection attempts before untrusted data reaches downstr
 ```bash
 afe add guardrails/prompt-injection-detector          # copy this agent (and the agents it uses) into ./agents
 afe info guardrails/prompt-injection-detector         # manifest, tools, safety level
-afe test guardrails/prompt-injection-detector         # run its 85 offline eval cases (95 total)
+afe test guardrails/prompt-injection-detector         # run its 86 offline eval cases (96 total)
 ```
 
 ```python
@@ -91,7 +91,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **85 offline / 95 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **86 offline / 96 total test cases** (10 `live_only`) in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test guardrails/prompt-injection-detector`
 
