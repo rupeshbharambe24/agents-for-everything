@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "afe://telecom/network-ops-assistant/output",
+  "title": "Network Ops Assistant Output",
+  "description": "Prioritised network incident analysis and KPI anomaly findings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "result",
+    "priority",
+    "alert_triage",
+    "kpi_data_status",
+    "kpi_anomalies",
+    "recommendations",
+    "requires_human_review"
+  ],
+  "properties": {
+    "result": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low", "unknown"]
+    },
+    "alert_triage": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "kpi_data_status": {
+      "type": "string",
+      "enum": ["analyzed", "insufficient", "not_provided"]
+    },
+    "kpi_anomalies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "status",
+          "sample_count",
+          "minimum_required",
+          "has_anomalies",
+          "anomaly_indices"
+        ],
+        "properties": {
+          "metric": {"type": "string"},
+          "status": {
+            "type": "string",
+            "enum": ["analyzed", "insufficient"]
+          },
+          "sample_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minimum_required": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "has_anomalies": {"type": "boolean"},
+          "anomaly_indices": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "requires_human_review": {
+      "type": "boolean"
+    }
+  }
+}

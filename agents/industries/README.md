@@ -6,7 +6,7 @@
 
 Vertical agent packs combining domain regulations, specialized schemas, local/on-prem open-weights profiles, and reusable horizontal agents from `core/`, `perception/`, `information/`, and `action/`.
 
-## Available Industry Packs (12 Packs)
+## Available Industry Packs (13 Packs)
 
 | Pack | Agents | S3/S4 Gated | Horizontal Agents Reused | Domain Review Focus |
 |---|---|---|---|---|
@@ -22,10 +22,11 @@ Vertical agent packs combining domain regulations, specialized schemas, local/on
 | 🏭 [**Manufacturing and industrial**](manufacturing/README.md) (`manufacturing/`) | 6 | 0 | `vision/object-detector`, `search/rag-qa`, `voice/speech-to-text`, `voice/text-to-speech`, `voice/voice-form-filler` | EHS & Industrial Safety Review (human verification before actuator changes or maintenance lockouts) |
 | 🏘️ [**Real estate and property**](real-estate/README.md) (`real-estate/`) | 7 | 2 | `vision/ocr`, `documents/document-parser`, `search/web-search`, `meetings/meeting-scheduler` | Fair-Housing Compliance & Property Review (S4 tenant screening applies landlord written criteria with mandatory human decision) |
 | 🔬 [**Science and R&D**](science/README.md) (`science/`) | 9 | 0 | `documents/document-parser`, `research/source-reader`, `voice/speech-to-text`, `coding/code-generator` | Reproducible Methods, Citation Integrity & Formal Verification Helpers |
+| 📡 [**Telecom**](telecom/README.md) (`telecom/`) | 2 | 0 | Core/Voice/Docs | Domain maintainer review |
 
 ## Regulated & Low-Bandwidth Profiles
 - [`profiles/regulated-airgapped.yaml`](../../profiles/regulated-airgapped.yaml) — local `ollama` (`llama3.3:70b`) / air-gapped VPC setup for **banking, insurance, healthcare, and government**.
 - [`profiles/low-bandwidth-edge.yaml`](../../profiles/low-bandwidth-edge.yaml) — edge `ollama` (`llama3.2:3b`) voice-first profile for **agriculture and civic field services**.
 
 ## Proposing Additional Industry Packs
-Future planned packs (Telecom, Automotive & Mobility, Aviation, Construction, Pharma, Maritime, Mining) use the [`New Category RFC`](../../.github/ISSUE_TEMPLATE/new-category-rfc.yml) template.
+Future planned packs (Automotive & Mobility, Aviation, Construction, Pharma, Maritime, Mining) use the [`New Category RFC`](../../.github/ISSUE_TEMPLATE/new-category-rfc.yml) template.
