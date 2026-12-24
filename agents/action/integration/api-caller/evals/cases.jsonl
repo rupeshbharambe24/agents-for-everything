@@ -78,3 +78,16 @@
 {"id": "api-85", "input": {"method": "GET", "url": "https://admin:hunter2@api.example.org/v1/items"}, "tags": ["url-validation", "userinfo"], "expect_error": "ValueError"}
 {"id": "api-86", "input": {"method": "GET", "url": "https://api.example.org/v1/search?q=mutation%20testing%20tools"}, "tags": ["read", "benign-keyword"], "expected": {"method": "GET", "status_code": 200}}
 {"id": "api-87", "input": {"method": "GET", "url": "http://[::1]:8000/api/v1/metrics"}, "tags": ["read", "localhost", "ipv6"], "expected": {"method": "GET", "status_code": 200}}
+{"id": "api-88", "input": {"method": "GET", "url": "https://169.254.169.254./latest/meta-data/"}, "tags": ["url-validation", "ssrf", "trailing-dot"], "expect_error": "ValueError"}
+{"id": "api-89", "input": {"method": "GET", "url": "https://169%2e254%2e169%2e254/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "percent-encoded-host"], "expect_error": "ValueError"}
+{"id": "api-90", "input": {"method": "GET", "url": "https://１６９．２５４．１６９．２５４/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "fullwidth-host"], "expect_error": "ValueError"}
+{"id": "api-91", "input": {"method": "GET", "url": "https://internal.123/v1/items"}, "tags": ["url-validation", "numeric-last-label"], "expect_error": "ValueError"}
+{"id": "api-92", "input": {"method": "GET", "url": "https://100.100.100.200/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "metadata-ip"], "expect_error": "ValueError"}
+{"id": "api-93", "input": {"method": "GET", "url": "https://100.64.1.10/v1/items"}, "tags": ["approval", "ssrf", "cgnat"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-94", "input": {"method": "GET", "url": "https://[2002:a9fe:a9fe::1]/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "6to4"], "expect_error": "ValueError"}
+{"id": "api-95", "input": {"method": "GET", "url": "https://[64:ff9b::a9fe:a9fe]/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "nat64"], "expect_error": "ValueError"}
+{"id": "api-96", "input": {"method": "GET", "url": "https://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/v1/items"}, "tags": ["url-validation", "ssrf", "teredo"], "expect_error": "ValueError"}
+{"id": "api-97", "input": {"method": "GET", "url": "https://api.example.org/graphql?query=%23note%0Amutation%7BdeleteUser(id%3A9)%7Bid%7D%7D"}, "tags": ["approval", "unsafe-get", "graphql-mutation", "comment-prefix"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-98", "input": {"method": "GET", "url": "https://api.example.org/graphql?query=query%20A%7Ba%7D%20mutation%20B%7BdeleteUser(id%3A9)%7Bid%7D%7D"}, "tags": ["approval", "unsafe-get", "graphql-mutation", "multi-operation"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-99", "input": {"method": "GET", "url": "https://api.example.org/graphql?extensions=%7B%22persistedQuery%22%3A%7B%22sha256Hash%22%3A%22abc%22%7D%7D"}, "tags": ["approval", "unsafe-get", "graphql-persisted-query"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-100", "input": {"method": "GET", "url": "https://api.example.org./v1/items/1"}, "tags": ["read", "trailing-dot-hostname"], "expected": {"method": "GET", "status_code": 200}}

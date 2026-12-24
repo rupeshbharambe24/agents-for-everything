@@ -12,19 +12,27 @@
    `%2564elete`, `delete;jsessionid=…` and `deleteUser` are all caught. Triggers: a path
    token such as `delete`, `remove`, `purge`, `unsubscribe`, `cancel`, `reset`, `revoke` or
    `admin`; a `confirm=`/`force=` parameter; an `action=`/`op=` value containing one of those
-   verbs; a method override (`_method=DELETE`); or a GraphQL `mutation` sent as `query=`.
-   Free-text query values (a search for "how to delete my account") are not treated as actions.
+   verbs; a method override (`_method=DELETE`); the word `mutation` anywhere in a GraphQL
+   `query=` document (after a comment or as a second operation too); or a `/graphql` GET with no
+   inspectable query (a persisted-query hash). Free-text query values (a search for "how to
+   delete my account") are not treated as actions.
 3. URLs are validated before anything runs:
    - `https` everywhere; `http` only for `localhost`, `*.localhost` and loopback IPs.
-   - Refused outright: link-local and cloud-metadata destinations (`169.254.169.254`,
-     `[::ffff:169.254.169.254]`, `metadata.google.internal`), multicast, reserved and
-     unspecified (`0.0.0.0`) addresses, ambiguous numeric hosts (`2852039166`, `127.1`,
-     `0x7f.0.0.1`), backslashes, whitespace, control characters and userinfo (`user:pass@`).
-   - Private-network IP literals (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`)
-     need approval even for a `GET`.
-4. Unapproved writes, state-changing GETs and private-network requests raise
+   - Hosts are canonicalised first: non-ASCII (full-width digits) and percent-encoded hosts are
+     refused, one trailing dot is stripped, and empty labels are refused, so other URL parsers
+     can't rewrite the host into an address these checks never saw.
+   - IPv6 forms that embed IPv4 (IPv4-mapped, 6to4, NAT64) are unwrapped before classification;
+     Teredo addresses are refused.
+   - Refused outright: cloud-metadata destinations (`169.254.169.254`, `100.100.100.200`,
+     `fd00:ec2::254`, `metadata.google.internal`), link-local, multicast, reserved and
+     unspecified (`0.0.0.0`) addresses, hosts whose last label is numeric (`2852039166`,
+     `127.1`, `0x7f.0.0.1`, `internal.123`), backslashes, whitespace, control characters and
+     userinfo (`user:pass@`).
+   - Every other non-global IP literal (RFC 1918, CGNAT `100.64.0.0/10`, ULA `fc00::/7`,
+     documentation ranges) needs approval even for a `GET`.
+4. Unapproved writes, state-changing GETs and non-global destinations raise
    `ApprovalRequiredError`, and refused URLs raise `ValueError`, in deterministic eval tests
-   (`api-09`, `api-26`–`api-40`, `api-55`, `api-59`–`api-63`, `api-66`–`api-85`).
+   (`api-09`, `api-26`–`api-40`, `api-55`, `api-59`–`api-63`, `api-66`–`api-99`).
 5. `tools.yaml` declares `afe/http` with `read` and `write` permissions, matching what the
    agent does after approval.
 
