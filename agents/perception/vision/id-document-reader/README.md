@@ -31,7 +31,7 @@ afe test vision/id-document-reader         # run its 10 eval cases
 ```python
 from agents_for_everything import AgentRunner
 
-payload = {"image": {"text_hint": "ID"}, "user_consent": true}  # from evals/cases.jsonl
+payload = {"image": {"text_hint": "ID #1"}, "user_consent": true}  # from evals/cases.jsonl
 result = AgentRunner().run("vision/id-document-reader", payload)
 print(result.output)
 ```
