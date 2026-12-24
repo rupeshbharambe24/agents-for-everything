@@ -28,9 +28,11 @@ class VoiceFormFillerAgent(BaseAgentImplementation):
             return {"values": merged, "confidence": extracted.get("confidence", {}), "missing": missing, "invalid": invalid, "status": "needs_input", "prompt_back": prompt_text, "transcript": transcript}
 
         if input_data.get("confirm_submit"):
-            gate = runner.call_agent("orchestration/human-approval-gate", {"action": "submit", "summary": f"Submit form {form.get('id')} with {len(merged)} fields", "safety_level": "S2", "user_response": "yes"})
-            if gate.get("decision") == "approved":
-                return {"values": merged, "confidence": extracted.get("confidence", {}), "missing": [], "invalid": [], "status": "submitted", "prompt_back": "Form submitted.", "transcript": transcript}
+            # The runtime decides, not the caller: `submit` is in approval_required_for, so this
+            # raises ApprovalRequiredError unless the run is auto-approved or an approval handler
+            # (a real person) says yes. `confirm_submit` alone can no longer approve a submit.
+            runner.require_approval("submit", f"Submit form {form.get('id')} with {len(merged)} fields")
+            return {"values": merged, "confidence": extracted.get("confidence", {}), "missing": [], "invalid": [], "status": "submitted", "prompt_back": "Form submitted.", "transcript": transcript}
 
         runner.call_agent("voice/text-to-speech", {"text": "All required fields captured. Say yes to submit.", "locale": locale})
         return {"values": merged, "confidence": extracted.get("confidence", {}), "missing": [], "invalid": [], "status": "awaiting_confirmation", "prompt_back": "All required fields captured. Say yes to submit.", "transcript": transcript}
