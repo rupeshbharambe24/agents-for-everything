@@ -180,7 +180,11 @@ def describe_notes(node: dict) -> str:
 
 
 def example_payload(agent_dir: Path) -> list[str]:
-    """Shortest eval-case input as a ready-to-run example, or code that loads the first case."""
+    """Shortest eval-case input as a ready-to-run example, or code that loads the first case.
+
+    Cases that are expected to fail (`expect_error`) or need a live model (`live_only`) are
+    skipped, so the README never shows a refused or adversarial input as the usage example.
+    """
     cases = agent_dir / "evals" / "cases.jsonl"
     best = None
     if cases.exists():
@@ -188,9 +192,12 @@ def example_payload(agent_dir: Path) -> list[str]:
             if not line.strip():
                 continue
             try:
-                inp = json.loads(line).get("input")
+                raw = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if raw.get("expect_error") or raw.get("live_only"):
+                continue
+            inp = raw.get("input")
             if isinstance(inp, dict):
                 txt = json.dumps(inp, ensure_ascii=False)
                 if best is None or len(txt) < len(best):

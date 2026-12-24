@@ -3,5 +3,5 @@ kind: Tools
 servers:
   - id: afe/http
     required: true
-    permissions: ["read"]
+    permissions: ["read", "write"]
     scope: declared

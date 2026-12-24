@@ -31,7 +31,7 @@ spec:
   tools:
     required: ["afe/vector-store"]
     optional: []
-  uses_agents: ["search/rag-qa"]
+  uses_agents: ["search/rag-qa", "guardrails/prompt-injection-detector"]
   memory: none
   safety:
     level: S1

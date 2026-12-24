@@ -11,6 +11,13 @@
       "items": {
         "type": "string"
       }
+    },
+    "fixtures": {
+      "type": "array",
+      "description": "Optional evidence as search results (title, snippet, url). Passed to search/web-search and used instead of a live search. Offline, verdicts are based only on this evidence.",
+      "items": {
+        "type": "object"
+      }
     }
   }
 }

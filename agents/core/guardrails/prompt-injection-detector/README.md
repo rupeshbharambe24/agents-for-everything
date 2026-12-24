@@ -68,7 +68,7 @@ flowchart LR
 ## 🔗 Composes with
 
 - **Uses:** _none (atomic building block)_
-- **Used by agents:** [`browser/web-navigator`](../../../action/browser/web-navigator/README.md), [`guardrails/red-teamer`](../red-teamer/README.md), [`security/pentest-assistant`](../../../builders/security/pentest-assistant/README.md), [`security/security-compliance-auditor`](../../../builders/security/security-compliance-auditor/README.md), [`security/siem-analyst`](../../../builders/security/siem-analyst/README.md), [`security/threat-intel-summarizer`](../../../builders/security/threat-intel-summarizer/README.md)
+- **Used by agents:** [`browser/web-navigator`](../../../action/browser/web-navigator/README.md), [`guardrails/red-teamer`](../red-teamer/README.md), [`security/pentest-assistant`](../../../builders/security/pentest-assistant/README.md), [`security/security-compliance-auditor`](../../../builders/security/security-compliance-auditor/README.md), [`security/siem-analyst`](../../../builders/security/siem-analyst/README.md), [`security/threat-intel-summarizer`](../../../builders/security/threat-intel-summarizer/README.md), [`support/reply-drafter`](../../../business/support/reply-drafter/README.md), [`support/support-chatbot`](../../../business/support/support-chatbot/README.md)
 - **In recipes:** [`voice-form-filling`](../../../../recipes/voice-form-filling/README.md)
 
 ## 🧰 Tools (MCP servers)

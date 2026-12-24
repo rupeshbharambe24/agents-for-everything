@@ -31,7 +31,7 @@ afe test orchestration/supervisor         # run its 61 eval cases
 ```python
 from agents_for_everything import AgentRunner
 
-payload = {"goal": ""}  # from evals/cases.jsonl
+payload = {"goal": "Plan the Q3 team offsite"}  # from evals/cases.jsonl
 result = AgentRunner().run("orchestration/supervisor", payload)
 print(result.output)
 ```

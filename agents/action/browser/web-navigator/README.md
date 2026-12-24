@@ -25,7 +25,7 @@ Navigates web workflows step by step, screens page content for prompt injections
 ```bash
 afe add browser/web-navigator          # copy this agent (and the agents it uses) into ./agents
 afe info browser/web-navigator         # manifest, tools, safety level
-afe test browser/web-navigator         # run its 63 eval cases
+afe test browser/web-navigator         # run its 75 eval cases
 ```
 
 ```python
@@ -49,6 +49,7 @@ flowchart LR
     AG -. tool .-> T0[("afe/browser")]
     AG -. needs approval .-> H0{{"human approval: submit"}}
     AG -. needs approval .-> H1{{"human approval: purchase"}}
+    AG -. needs approval .-> H2{{"human approval: delete"}}
 ```
 
 1. The input is validated against [`input.schema.json`](schemas/input.schema.json).
@@ -92,7 +93,7 @@ flowchart LR
 | **Safety level** | **S3** — External side effects: Human approval per action by default |
 | **Autonomy** | **L2** — acts with per-action approval |
 | **Side effects** | `browser-interaction` |
-| **Needs approval for** | `submit`, `purchase` |
+| **Needs approval for** | `submit`, `purchase`, `delete` |
 | **Handles personal data** | no · retention: `none` |
 | **Run limits** | 10 steps · 60 s · $0.03 max |
 | **Safety review** | [SAFETY_REVIEW.md](SAFETY_REVIEW.md) |
@@ -101,7 +102,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **63 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **75 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test browser/web-navigator`
 

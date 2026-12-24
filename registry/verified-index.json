@@ -109,7 +109,7 @@
       "eval_passed": 50,
       "eval_total": 50,
       "eval_pass_rate": 1.0,
-      "digest": "sha256:49d3690ec7fd26441ef11850df778ee2b1def8cf795d23fa9d588396345e137b"
+      "digest": "sha256:64c66bac8af8ee4cb8207eebabf890b24b9661a5d3ae4f70ec96738946449962"
     },
     "browser/web-scraper": {
       "agent_id": "browser/web-scraper",
@@ -481,7 +481,7 @@
       "eval_passed": 50,
       "eval_total": 50,
       "eval_pass_rate": 1.0,
-      "digest": "sha256:2fea5256a02ab514913e06d01e262821c2eb74dfd942a0d979d9c400177857cf"
+      "digest": "sha256:0e7eceedb122588ae6c6747de6a0c871810f515d9018f71c56b53901b7d4ff54"
     },
     "integration/data-sync": {
       "agent_id": "integration/data-sync",
@@ -3097,7 +3097,7 @@
       "eval_passed": 50,
       "eval_total": 50,
       "eval_pass_rate": 1.0,
-      "digest": "sha256:b1e80e3c749a1bc7a4e85f3110ea372091eabaf6aad85123effb2f8508e286ec"
+      "digest": "sha256:c97f8999b11582c7bbc531f6bfc3f7cc0b053cfdd5ebf683fe8a5542eb9815ba"
     },
     "support/returns-refunds-agent": {
       "agent_id": "support/returns-refunds-agent",
@@ -3121,7 +3121,7 @@
       "eval_passed": 50,
       "eval_total": 50,
       "eval_pass_rate": 1.0,
-      "digest": "sha256:c90cc7608795b927e2e723b29e4dce3335c992cf275c31e5395fe70900216351"
+      "digest": "sha256:55a943088e4db6d9eecb37dbee20578f4dcd32aa4bde8b80ed521aea98687556"
     },
     "support/support-qa-auditor": {
       "agent_id": "support/support-qa-auditor",
@@ -4873,7 +4873,7 @@
       "eval_passed": 50,
       "eval_total": 50,
       "eval_pass_rate": 1.0,
-      "digest": "sha256:ccce9bf364bd3d08a0aedb203645faad57f20d2b71f04fc97d9e01e2045cc7aa"
+      "digest": "sha256:a66c10daf7b702edd8424a77932102795cebea92117d48dbe71a6d52f1251dcd"
     },
     "research/hypothesis-generator": {
       "agent_id": "research/hypothesis-generator",
