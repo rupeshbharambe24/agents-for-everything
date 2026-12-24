@@ -25,7 +25,7 @@ Composes RAG Q&A to resolve tier-1 support inquiries accurately without hallucin
 ```bash
 afe add support/support-chatbot          # copy this agent (and the agents it uses) into ./agents
 afe info support/support-chatbot         # manifest, tools, safety level
-afe test support/support-chatbot         # run its 65 eval cases
+afe test support/support-chatbot         # run its 68 eval cases
 ```
 
 ```python
@@ -45,6 +45,7 @@ flowchart LR
     IN[/"Input"/] --> AG["Support Assistant"]
     AG --> OUT[/"Output"/]
     AG -. uses .-> D0["search/rag-qa"]
+    AG -. uses .-> D1["guardrails/prompt-injection-detector"]
     AG -. tool .-> T0[("afe/vector-store")]
 ```
 
@@ -70,7 +71,7 @@ flowchart LR
 
 ## 🔗 Composes with
 
-- **Uses:** [`search/rag-qa`](../../../information/search/rag-qa/README.md)
+- **Uses:** [`search/rag-qa`](../../../information/search/rag-qa/README.md), [`guardrails/prompt-injection-detector`](../../../core/guardrails/prompt-injection-detector/README.md)
 - **Used by agents:** [`communication/business-messaging-bot`](../../communication/business-messaging-bot/README.md)
 - **In teams:** [`support-desk`](../../../../teams/support-desk/README.md)
 
@@ -95,7 +96,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **65 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **68 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test support/support-chatbot`
 
