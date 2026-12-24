@@ -36,7 +36,7 @@ spec:
   safety:
     level: S3
     side_effects: ["browser-interaction"]
-    approval_required_for: ["submit", "purchase"]
+    approval_required_for: ["submit", "purchase", "delete"]
     handles_pii: false
     data_retention: none
   limits:

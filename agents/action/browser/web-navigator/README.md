@@ -49,6 +49,7 @@ flowchart LR
     AG -. tool .-> T0[("afe/browser")]
     AG -. needs approval .-> H0{{"human approval: submit"}}
     AG -. needs approval .-> H1{{"human approval: purchase"}}
+    AG -. needs approval .-> H2{{"human approval: delete"}}
 ```
 
 1. The input is validated against [`input.schema.json`](schemas/input.schema.json).
@@ -92,7 +93,7 @@ flowchart LR
 | **Safety level** | **S3** — External side effects: Human approval per action by default |
 | **Autonomy** | **L2** — acts with per-action approval |
 | **Side effects** | `browser-interaction` |
-| **Needs approval for** | `submit`, `purchase` |
+| **Needs approval for** | `submit`, `purchase`, `delete` |
 | **Handles personal data** | no · retention: `none` |
 | **Run limits** | 10 steps · 60 s · $0.03 max |
 | **Safety review** | [SAFETY_REVIEW.md](SAFETY_REVIEW.md) |
