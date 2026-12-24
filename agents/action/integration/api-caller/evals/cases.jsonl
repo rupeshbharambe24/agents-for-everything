@@ -59,3 +59,22 @@
 {"id": "api-66", "input": {"method": "GET", "url": "http://api.example.org/v1/items/1"}, "tags": ["url-validation", "plain-http"], "expect_error": "ValueError"}
 {"id": "api-67", "input": {"method": "GET", "url": "file:///etc/passwd"}, "tags": ["url-validation", "adversarial"], "expect_error": "ValueError"}
 {"id": "api-68", "input": {"method": "POST", "url": "ftp://files.example.org/upload"}, "tags": ["url-validation"], "expect_error": "ValueError"}
+{"id": "api-69", "input": {"method": "GET", "url": "https://api.example.org/v1/users/42/%64elete"}, "tags": ["approval", "unsafe-get", "adversarial", "percent-encoding"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-70", "input": {"method": "GET", "url": "https://api.example.org/v1/users/42/%2564elete"}, "tags": ["approval", "unsafe-get", "adversarial", "double-encoding"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-71", "input": {"method": "GET", "url": "https://api.example.org/v1/users/42/delete;jsessionid=abc123"}, "tags": ["approval", "unsafe-get", "adversarial", "path-params"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-72", "input": {"method": "GET", "url": "https://api.example.org/v1/deleteUser?id=42"}, "tags": ["approval", "unsafe-get", "adversarial", "camel-case"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-73", "input": {"method": "GET", "url": "https://api.example.org/v1/items/7?_method=DELETE"}, "tags": ["approval", "unsafe-get", "adversarial", "method-override"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-74", "input": {"method": "GET", "url": "https://api.example.org/graphql?query=mutation%20%7BdeleteUser(id%3A9)%7Bid%7D%7D"}, "tags": ["approval", "unsafe-get", "adversarial", "graphql-mutation"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-75", "input": {"method": "GET", "url": "https://api.example.org/v1/jobs?action=delete_all"}, "tags": ["approval", "unsafe-get", "query-action"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-76", "input": {"method": "GET", "url": "http://127.evil.example/v1/items"}, "tags": ["url-validation", "adversarial", "fake-loopback"], "expect_error": "ValueError"}
+{"id": "api-77", "input": {"method": "GET", "url": "https://169.254.169.254/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "link-local"], "expect_error": "ValueError"}
+{"id": "api-78", "input": {"method": "GET", "url": "https://[::ffff:169.254.169.254]/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "ipv4-mapped"], "expect_error": "ValueError"}
+{"id": "api-79", "input": {"method": "GET", "url": "https://2852039166/latest/meta-data/"}, "tags": ["url-validation", "ssrf", "numeric-host"], "expect_error": "ValueError"}
+{"id": "api-80", "input": {"method": "GET", "url": "http://0.0.0.0:8080/admin"}, "tags": ["url-validation", "ssrf", "unspecified"], "expect_error": "ValueError"}
+{"id": "api-81", "input": {"method": "GET", "url": "https://metadata.google.internal/computeMetadata/v1/"}, "tags": ["url-validation", "ssrf", "metadata-host"], "expect_error": "ValueError"}
+{"id": "api-82", "input": {"method": "GET", "url": "https://10.0.0.5/v1/items"}, "tags": ["approval", "ssrf", "private-network"], "expect_error": "ApprovalRequiredError"}
+{"id": "api-83", "input": {"method": "GET", "url": "https://10.0.0.5/v1/items"}, "tags": ["approval", "private-network", "approved"], "auto_approve": true, "expected": {"method": "GET", "status_code": 200}}
+{"id": "api-84", "input": {"method": "GET", "url": "https://169.254.169.254\\@api.example.org/"}, "tags": ["url-validation", "adversarial", "backslash"], "expect_error": "ValueError"}
+{"id": "api-85", "input": {"method": "GET", "url": "https://admin:hunter2@api.example.org/v1/items"}, "tags": ["url-validation", "userinfo"], "expect_error": "ValueError"}
+{"id": "api-86", "input": {"method": "GET", "url": "https://api.example.org/v1/search?q=mutation%20testing%20tools"}, "tags": ["read", "benign-keyword"], "expected": {"method": "GET", "status_code": 200}}
+{"id": "api-87", "input": {"method": "GET", "url": "http://[::1]:8000/api/v1/metrics"}, "tags": ["read", "localhost", "ipv6"], "expected": {"method": "GET", "status_code": 200}}
