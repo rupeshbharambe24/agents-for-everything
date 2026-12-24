@@ -17,6 +17,8 @@ _CONFIRM_KEYS = {"confirm", "confirmed", "force"}
 _ACTION_KEYS = {"action", "op", "operation", "cmd", "do"}
 _METHOD_OVERRIDE_KEYS = {"_method", "method", "x-http-method-override", "x-http-method"}
 _WRITE_METHODS = {"post", "put", "patch", "delete"}
+_GRAPHQL_PATH_TOKENS = {"graphql", "gql"}
+_GRAPHQL_READ_PARAMS = {"query", "variables", "operationName"}  # anything else could select a persisted operation
 
 # Cloud metadata endpoints. 169.254.169.254 is also caught by the link-local check.
 _METADATA_HOSTS = {"metadata.google.internal", "metadata", "instance-data", "instance-data.ec2.internal"}
@@ -125,10 +127,27 @@ def _get_changes_state(url: str) -> str | None:
         # comment, as a second operation, ...) counts as a write.
         if k == "query" and "{" in v and re.search(r"\bmutation\b", v, re.IGNORECASE):
             return "GraphQL mutation"
-    if "graphql" in path_tokens and not any(k == "query" and "{" in v for k, v in params):
-        # Persisted queries send only a hash, so a mutation can't be ruled out.
-        return "GraphQL request without an inspectable query"
+    if _GRAPHQL_PATH_TOKENS & set(path_tokens) and not _single_inspectable_query(parts.query):
+        # Persisted queries send only a hash or id, so a mutation can't be ruled out.
+        return "GraphQL request without a single inspectable query"
     return None
+
+
+def _single_inspectable_query(raw_query: str) -> bool:
+    """True only when the server must run exactly the `query` document we inspected.
+
+    This check REMOVES an approval requirement, so it uses the server's own parsing (one
+    decode, exact case) and an allowlist, never the lenient normalisation used above.
+    """
+    if ";" in raw_query:  # some servers split parameters on ';' as well as '&'
+        return False
+    params = parse_qsl(raw_query, keep_blank_values=True)
+    documents = [v for k, v in params if k == "query"]
+    return (
+        len(documents) == 1
+        and "{" in documents[0]
+        and all(k in _GRAPHQL_READ_PARAMS for k, _ in params)
+    )
 
 
 class APICallerAgent(BaseAgentImplementation):

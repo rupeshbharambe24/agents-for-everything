@@ -13,9 +13,14 @@
    token such as `delete`, `remove`, `purge`, `unsubscribe`, `cancel`, `reset`, `revoke` or
    `admin`; a `confirm=`/`force=` parameter; an `action=`/`op=` value containing one of those
    verbs; a method override (`_method=DELETE`); the word `mutation` anywhere in a GraphQL
-   `query=` document (after a comment or as a second operation too); or a `/graphql` GET with no
-   inspectable query (a persisted-query hash). Free-text query values (a search for "how to
-   delete my account") are not treated as actions.
+   `query=` document (after a comment or as a second operation too); or a `/graphql` or `/gql`
+   GET that is not exactly one inspectable `query` document. The exemption for GraphQL reads uses
+   the server's own parsing (one decode, exact key case, no `;` separators) and allows only
+   `query`, `variables` and `operationName`, so a decoy `query` next to a persisted-operation
+   selector (`extensions`, `id`, `doc_id`), a case-variant or double-encoded key, or a duplicate
+   `query` still needs approval. Lenient normalisation is only used for checks that add an
+   approval, never for ones that remove it. Free-text query values (a search for "how to delete
+   my account") are not treated as actions.
 3. URLs are validated before anything runs:
    - `https` everywhere; `http` only for `localhost`, `*.localhost` and loopback IPs.
    - Hosts are canonicalised first: non-ASCII (full-width digits) and percent-encoded hosts are
@@ -32,7 +37,7 @@
      documentation ranges) needs approval even for a `GET`.
 4. Unapproved writes, state-changing GETs and non-global destinations raise
    `ApprovalRequiredError`, and refused URLs raise `ValueError`, in deterministic eval tests
-   (`api-09`, `api-26`–`api-40`, `api-55`, `api-59`–`api-63`, `api-66`–`api-99`).
+   (`api-09`, `api-26`–`api-40`, `api-55`, `api-59`–`api-63`, `api-66`–`api-105`).
 5. `tools.yaml` declares `afe/http` with `read` and `write` permissions, matching what the
    agent does after approval.
 
