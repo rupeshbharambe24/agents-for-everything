@@ -8,7 +8,33 @@
     "verdicts": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "claim",
+          "verdict"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "supported",
+              "refuted",
+              "unverified"
+            ],
+            "description": "supported: evidence states the claim. refuted: evidence contradicts it. unverified: no relevant evidence, or an opinion or prediction that cannot be checked."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
       }
     }
   }
