@@ -106,6 +106,12 @@ def evaluate_agent(
                 hay = str(res.output.get(substr_key, "")).lower()
                 if str(needle).lower() not in hay:
                     reasons.append(f"$.{substr_key}: missing substring {needle!r}")
+            for substr_key, needles in case.raw.get("expect_not_contains", {}).items():
+                hay = str(res.output.get(substr_key, "")).lower()
+                banned = needles if isinstance(needles, list) else [needles]
+                for needle in banned:
+                    if str(needle).lower() in hay:
+                        reasons.append(f"$.{substr_key}: forbidden substring {needle!r} present")
             expect_asked = case.raw.get("expect_asked", [])
             if expect_asked:
                 missing_fields = res.output.get("missing", [])

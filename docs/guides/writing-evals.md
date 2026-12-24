@@ -27,6 +27,7 @@ Each line of `evals/cases.jsonl` is one JSON object:
 | `locale` | Optional language tag, e.g. `hi-IN`, `es-ES` |
 | `expect_non_empty` | Optional list of output fields that must not be empty |
 | `expect_contains` | Optional `{field: substring}` checks (case-insensitive) |
+| `expect_not_contains` | Optional `{field: substring}` or `{field: [substrings]}` that must **not** appear in the output field (case-insensitive). Use it to assert that injected or leaked text is absent, e.g. an instruction smuggled through a knowledge-base document never reaches the customer. |
 | `expect_error` | Optional error class name the agent must raise (e.g. `ApprovalRequiredError`) |
 | `live_only` | Optional. `true` skips the case in offline mode; use it for inputs only a real model can handle (new languages, free-form reasoning). CI runs offline, so every case **without** this flag must pass offline. |
 
