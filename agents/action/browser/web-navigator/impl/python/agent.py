@@ -18,17 +18,17 @@ _ACTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         r"rsvp(s|ed|ing)?|(send|post) the form)\b")),
 ]
 
-# A negator only exempts the action word it sits directly in front of: "do not submit",
-# "never buy", "without submitting". "Do not hesitate to buy", a negation in an earlier
-# clause, or a double negative ("never not submit") still requires approval.
-_NEGATORS = {"not", "don't", "dont", "never", "without"}
+# The only exemption: an explicit prohibition ("do not", "don't", "dont") separated from the
+# action word by whitespace alone, with no other negator anywhere earlier in the goal.
+# "Never buy", "without submitting", "do not. buy", "... or not, buy", "can't not buy" and
+# "do not hesitate to buy" all still require approval: over-gating is safe, under-gating isn't.
+_PROHIBITION = re.compile(r"\b(?:do not|don't|dont)\s+$")
+_ANY_NEGATOR = re.compile(r"\b(?:not|never|without|cannot|no|nor)\b|n't\b")
 
 
 def _negated(goal: str, start: int) -> bool:
-    before = re.findall(r"[a-z']+", goal[:start])[-2:]
-    if not before or before[-1] not in _NEGATORS:
-        return False
-    return not (len(before) == 2 and before[-2] in _NEGATORS)
+    m = _PROHIBITION.search(goal[:start])
+    return bool(m) and not _ANY_NEGATOR.search(goal[: m.start()])
 
 
 def _needs_approval(goal: str) -> str | None:
