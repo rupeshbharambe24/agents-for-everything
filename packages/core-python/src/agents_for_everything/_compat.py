@@ -305,6 +305,35 @@ def _resolve_ref(ref: str, types_dir: Path | None, root_schema: dict[str, Any]) 
     return {}
 
 
+_SCHEMA_META_KEYS = frozenset({"$schema", "$id", "$defs"})
+
+
+def inline_schema_refs(schema: dict[str, Any], types_dir: Path | None) -> dict[str, Any]:
+    """Return a self-contained copy of `schema`, with `afe://types/...` and `#/$defs/...` refs inlined.
+
+    A model can't resolve `afe://` refs, so a schema shown to one (or used for
+    constrained decoding) has to be inlined first. `$schema`, `$id` and `$defs`
+    are dropped; a ref that can't be resolved, or that refers back to itself,
+    becomes `{}` (any value).
+    """
+
+    def walk(node: Any, root: dict[str, Any], seen: frozenset[str]) -> Any:
+        if isinstance(node, list):
+            return [walk(item, root, seen) for item in node]
+        if not isinstance(node, dict):
+            return node
+        ref = node.get("$ref")
+        if isinstance(ref, str):
+            if ref in seen:
+                return {}
+            target = _resolve_ref(ref, types_dir, root)
+            merged = {**target, **{k: v for k, v in node.items() if k != "$ref"}}
+            return walk(merged, target if ref.startswith("afe://") else root, seen | {ref})
+        return {k: walk(v, root, seen) for k, v in node.items() if k not in _SCHEMA_META_KEYS}
+
+    return walk(schema, schema, frozenset())
+
+
 def _type_matches(value: Any, expected: str | list[str]) -> bool:
     if isinstance(expected, list):
         return any(_type_matches(value, t) for t in expected)

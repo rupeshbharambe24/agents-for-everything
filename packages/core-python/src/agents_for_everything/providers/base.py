@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
@@ -41,6 +42,21 @@ class CompletionResponse:
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
+
+
+def user_message(request: CompletionRequest) -> str:
+    """The user turn sent to a model: the JSON payload, then the output schema when one is set.
+
+    Models only produce the right shape reliably when they can see it, so every
+    provider that doesn't enforce the schema natively includes it here.
+    """
+    msg = json.dumps(request.user_payload, ensure_ascii=False)
+    if request.output_schema is not None:
+        msg += (
+            "\n\nReturn only a JSON object that matches this JSON Schema:\n"
+            + json.dumps(request.output_schema, ensure_ascii=False)
+        )
+    return msg
 
 
 class BaseModelProvider(ABC):

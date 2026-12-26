@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import json
 import os
 
 from ._http import extract_json_object, post_json
-from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig
+from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig, user_message
 
 
 class OpenAICompatProvider(BaseModelProvider):
@@ -31,7 +30,7 @@ class OpenAICompatProvider(BaseModelProvider):
             "max_tokens": request.max_tokens,
             "messages": [
                 {"role": "system", "content": request.system_prompt},
-                {"role": "user", "content": json.dumps(request.user_payload, ensure_ascii=False)},
+                {"role": "user", "content": user_message(request)},
             ],
         }
         if request.output_schema is not None:

@@ -9,7 +9,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
-from ._compat import SchemaValidationError, validate_json_schema
+from ._compat import SchemaValidationError, inline_schema_refs, validate_json_schema
 from .manifest import discover_agents, find_repo_root, load_agent_manifest
 from .mcp import LocalMCPRegistry
 from .models import AgentManifest, RunContext, RunResult
@@ -62,13 +62,20 @@ class AgentExecutionHelper:
         self.steps = 0
         self.cost_usd = 0.0
         self._declared_tools = set(manifest.required_tools) | set(manifest.optional_tools)
+        self._model_output_schema: dict[str, Any] | None = None
 
     def complete(
         self,
         payload: dict[str, Any],
         system_override: str | None = None,
+        *,
+        output_schema: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Invoke the configured LLM provider with schema enforcement."""
+        """Invoke the configured LLM provider with schema enforcement.
+
+        The model is asked for the agent's output schema, with shared-type refs
+        inlined, unless `output_schema` asks for a narrower intermediate shape.
+        """
         self.steps += 1
         self.safety.enforce_limits(
             self.steps, time.monotonic() - self._start_time, self.cost_usd
@@ -82,11 +89,17 @@ class AgentExecutionHelper:
                 "afe.agent.id": self.manifest.id,
             },
         )
+        if output_schema is None:
+            if self._model_output_schema is None:
+                self._model_output_schema = inline_schema_refs(
+                    self.output_schema, self._parent_runner.types_dir
+                )
+            output_schema = self._model_output_schema
         resp = self.provider.complete(
             CompletionRequest(
                 system_prompt=system_override or self.system_prompt,
                 user_payload=payload,
-                output_schema=self.output_schema,
+                output_schema=output_schema,
             )
         )
         self.cost_usd += resp.cost_usd

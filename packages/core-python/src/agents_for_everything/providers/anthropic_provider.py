@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import json
 import os
 
 from ._http import extract_json_object, post_json
-from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig
+from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig, user_message
 
 
 class AnthropicProvider(BaseModelProvider):
@@ -25,9 +24,7 @@ class AnthropicProvider(BaseModelProvider):
         if not self.config.api_key:
             raise RuntimeError("ANTHROPIC_API_KEY is required for AnthropicProvider")
         base = (self.config.base_url or "https://api.anthropic.com").rstrip("/")
-        user_msg = json.dumps(request.user_payload, ensure_ascii=False)
-        if request.output_schema is not None:
-            user_msg = f"{user_msg}\n\nReturn valid JSON matching schema:\n{json.dumps(request.output_schema)}"
+        user_msg = user_message(request)
         payload = {
             "model": self.config.model,
             "max_tokens": request.max_tokens,
