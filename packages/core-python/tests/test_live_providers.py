@@ -217,6 +217,24 @@ class OllamaProviderTests(unittest.TestCase):
         self.assertEqual(resp.parsed_json, {"label": "b"})
         self.assertEqual([c["format"] for c in calls], [_SCHEMA, "json"])
 
+    def test_num_ctx_only_when_configured(self) -> None:
+        calls: list[dict] = []
+
+        def fake_post(url, payload, headers, timeout_seconds=30.0):
+            calls.append(payload)
+            return {"message": {"content": "{}"}}
+
+        with mock.patch.object(ollama_provider, "post_json", fake_post):
+            with mock.patch.dict(os.environ, {"AFE_OLLAMA_NUM_CTX": ""}, clear=False):
+                self._provider().complete(_request())
+            with mock.patch.dict(os.environ, {"AFE_OLLAMA_NUM_CTX": "8192"}, clear=False):
+                self._provider().complete(_request())
+            with mock.patch.dict(os.environ, {"AFE_OLLAMA_NUM_CTX": "lots"}, clear=False):
+                self._provider().complete(_request())
+        self.assertNotIn("num_ctx", calls[0]["options"])
+        self.assertEqual(calls[1]["options"]["num_ctx"], 8192)
+        self.assertNotIn("num_ctx", calls[2]["options"])
+
     def test_network_errors_are_not_retried(self) -> None:
         calls: list[dict] = []
 

@@ -47,7 +47,7 @@ class OllamaProvider(BaseModelProvider):
         payload: dict[str, object] = {
             "model": self.config.model,
             "stream": False,
-            "options": {"temperature": request.temperature},
+            "options": self._options(request),
             "messages": [
                 {"role": "system", "content": request.system_prompt},
                 {"role": "user", "content": user_message(request)},
@@ -73,6 +73,16 @@ class OllamaProvider(BaseModelProvider):
             input_tokens=int(data.get("prompt_eval_count", 0)),
             output_tokens=int(data.get("eval_count", 0)),
         )
+
+    @staticmethod
+    def _options(request: CompletionRequest) -> dict[str, object]:
+        options: dict[str, object] = {"temperature": request.temperature}
+        # The daemon's default context window can be far larger than an agent needs, and its
+        # KV cache then pushes model layers off a small GPU. AFE_OLLAMA_NUM_CTX caps it.
+        raw = os.environ.get("AFE_OLLAMA_NUM_CTX", "").strip()
+        if raw.isdigit() and int(raw) > 0:
+            options["num_ctx"] = int(raw)
+        return options
 
     def _post(self, base: str, payload: dict[str, object]) -> dict:
         return post_json(f"{base}/api/chat", payload, {}, timeout_seconds=self.config.timeout_seconds)
