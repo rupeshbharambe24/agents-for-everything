@@ -80,8 +80,12 @@ def _check_identifiers(sql: str, schema: dict[str, list[str]]) -> None:
         prev = words[i - 1] if i > 0 else ""
         table_slot = prev in {"from", "join"} or (prev == "," and in_from[-1]) or (prev == "(" and table_paren and table_paren[-1])
         if w == "(":
+            # Where a table belongs, "(" may only open a subquery: parenthesised table lists and
+            # joins ("FROM (a, b)") are refused outright rather than parsed.
+            if table_slot and (i + 1 >= len(words) or words[i + 1] != "select"):
+                raise ValueError("Refused: generated SQL uses a parenthesised table list; only subqueries are allowed")
             table_paren.append(table_slot)
-            in_from.append(False)
+            in_from.append(table_slot)
             continue
         if w == ")":
             if table_paren:

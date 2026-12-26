@@ -81,6 +81,8 @@ class TextToSQLGateTests(unittest.TestCase):
             "SELECT COUNT(*) AS secrets FROM (secrets);",
             "SELECT x.id AS secrets FROM orders x JOIN (secrets) s ON s.id = x.id;",
             "SELECT * FROM generate_series(1, 10);",
+            "SELECT COUNT(*) AS secrets FROM (orders, secrets);",
+            "SELECT x.id AS secrets FROM orders x LEFT JOIN (customers, secrets) ON 1=1;",
         ]:
             with self.subTest(sql=sql), self.assertRaises(ValueError):
                 self._sql(sql)
