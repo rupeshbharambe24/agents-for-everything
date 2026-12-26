@@ -226,6 +226,17 @@ class ExtractionGateTests(unittest.TestCase):
         self.assertEqual(out["extracted"]["monthly_income"], 38000)
 
 
+class CodebaseGateTests(unittest.TestCase):
+    def test_small_inputs_reach_the_model_whole_and_only_given_paths_are_cited(self) -> None:
+        files = [{"path": "orders/events.py", "content": "def on_order_paid(order):\n    send_confirmation(order)\n"},
+                 {"path": "orders/models.py", "content": "class Order(Model): ..."}]
+        model = {"answer": "on_order_paid sends it twice.", "files_referenced": ["orders/events.py", "secrets/keys.py"]}
+        out, provider = _run("coding/codebase-qa", {"question": "Why two confirmation emails?", "files": files},
+                             {"coding/codebase-qa": lambda p: model})
+        self.assertEqual([f["path"] for f in provider.calls[0][1]["files"]], ["orders/events.py", "orders/models.py"])
+        self.assertEqual(out["files_referenced"], ["orders/events.py"])
+
+
 class VisionGateTests(unittest.TestCase):
     def test_ocr_sends_the_image_but_never_its_text_hint(self) -> None:
         image = {"base64": _PNG, "text_hint": "HINT FROM THE CALLER"}
