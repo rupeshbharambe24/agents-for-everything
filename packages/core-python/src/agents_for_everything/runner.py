@@ -134,7 +134,7 @@ class AgentExecutionHelper:
         return self.safety.require_approval(action, summary)
 
     def call_agent(self, agent_id: str, input_data: dict[str, Any]) -> dict[str, Any]:
-        """Invoke a composed subagent declared in `uses_agents`."""
+        """Invoke a composed subagent declared in `uses_agents`, on the same model provider."""
         if agent_id not in self.manifest.uses_agents:
             raise PermissionError(
                 f"Agent {self.manifest.id} attempted undeclared subagent call to {agent_id!r}"
@@ -143,6 +143,7 @@ class AgentExecutionHelper:
             agent_id,
             input_data,
             context=self.context,
+            provider=self.provider,
             tracer=self.tracer,
         )
         self.cost_usd += sub_res.cost_usd
