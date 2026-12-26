@@ -38,7 +38,59 @@ def _is_forbidden(question: str) -> bool:
 
 # "How many" in a few languages: Spanish, Hindi (Devanagari and romanised), French, German.
 _COUNT_WORDS = re.compile(r"\b(count|how many|cu[aá]nt[oa]s|kitne|kitni|combien|wie viele)\b|कितन", re.I)
-_TABLE_REFS = re.compile(r"\b(?:from|join)\s+[\"`]?([A-Za-z_][A-Za-z0-9_]*)", re.I)
+_KEYWORDS = set(
+    """select distinct from where and or not in is null like ilike between group by order asc desc limit offset
+    having join inner left right full outer cross on as case when then else end union all exists true false
+    interval day days month months year years week weeks hour hours minute minutes second seconds over partition
+    filter nulls first last fetch next rows row only date time timestamp integer int bigint real numeric decimal
+    text varchar char float double precision boolean""".split()
+)
+# Functions a read-only analytics query needs. Anything else (pg_read_file, dblink, load_extension,
+# pg_sleep ...) is refused, even inside a SELECT.
+_FUNCS = set(
+    """count sum avg min max lower upper coalesce nullif round abs length trim substr substring concat cast
+    date datetime strftime date_trunc extract now current_date current_timestamp""".split()
+)
+_TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|::|\S")
+
+
+def _check_identifiers(sql: str, schema: dict[str, list[str]]) -> None:
+    """Refuse model SQL that uses any word outside keywords, allowed functions, the schema or its aliases."""
+    if "--" in sql or "/*" in sql:
+        raise ValueError("Refused: generated SQL contains a comment")
+    body = re.sub(r"'(?:[^']|'')*'", "''", sql)  # string literals can't name tables or functions
+    if re.search(r"[\"`\[\]]", body):
+        raise ValueError("Refused: generated SQL uses quoted identifiers")
+    tokens = _TOKEN.findall(body)
+    words = [t.lower() for t in tokens]
+    tables = {t.lower() for t in schema}
+    columns = {str(c).lower() for cols in schema.values() for c in (cols or [])}
+    is_word = [bool(re.match(r"[a-z_]", w)) for w in words]
+    # Aliases: a word after AS, after a table name (FROM orders o) or after ")" (COUNT(*) total).
+    aliases = {
+        w for i, w in enumerate(words)
+        if is_word[i] and i > 0 and w not in _KEYWORDS and w not in _FUNCS and (words[i - 1] in {"as", ")"} or words[i - 1] in tables)
+    }
+    known = _KEYWORDS | _FUNCS | tables | columns | aliases
+    in_from = False  # inside a FROM list, where "a, b" names tables
+    for i, w in enumerate(words):
+        if w in {"from"}:
+            in_from = True
+        elif w in {"select", "where", "group", "order", "having", "limit", "on", "union"}:
+            in_from = False
+        if not is_word[i]:
+            continue
+        prev = words[i - 1] if i > 0 else ""
+        # A table position must hold a real table: an alias named like another table can't stand in.
+        if (prev in {"from", "join"} or (prev == "," and in_from)) and w not in tables:
+            raise ValueError(f"Refused: generated SQL reads a table outside the schema: {tokens[i]!r}")
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        if nxt == "(" and w not in _FUNCS and w not in _KEYWORDS:
+            raise ValueError(f"Refused: generated SQL calls a function that is not allowed: {tokens[i]!r}")
+        if nxt == "." and w not in tables and w not in aliases:
+            raise ValueError(f"Refused: generated SQL references something outside the schema: {tokens[i]!r}")
+        if w not in known:
+            raise ValueError(f"Refused: generated SQL uses a name outside the schema: {tokens[i]!r}")
 
 
 def _pick_table(question: str, tables: list[str]) -> str:
@@ -51,16 +103,13 @@ def _pick_table(question: str, tables: list[str]) -> str:
     return tables[0] if tables else "events"
 
 
-def _model_sql(out: dict[str, Any], tables: list[str]) -> str:
-    """The model's SQL, accepted only if it is one read-only SELECT over the given tables."""
+def _model_sql(out: dict[str, Any], schema: dict[str, list[str]]) -> str:
+    """The model's SQL, accepted only if it is one read-only SELECT using nothing but the given schema."""
     sql = str(out.get("sql") or "").strip()
     sql = re.sub(r"^```(?:sql)?\s*|\s*```$", "", sql, flags=re.I).strip()
     if not sql or not _is_read_only(sql):
         raise ValueError("Refused: generated SQL is not a single read-only SELECT")
-    known = {t.lower() for t in tables}
-    unknown = sorted({t for t in _TABLE_REFS.findall(sql) if t.lower() not in known})
-    if unknown:
-        raise ValueError(f"Refused: generated SQL uses tables outside the schema: {unknown!r}")
+    _check_identifiers(sql, schema)
     return sql if sql.endswith(";") else sql + ";"
 
 
@@ -81,7 +130,7 @@ class TextToSQLAgent(BaseAgentImplementation):
                 raise ValueError(f"Refused unsafe column identifier(s): {bad!r}")
 
         if runner.provider.config.name != "mock":
-            sql = _model_sql(runner.complete({"question": question, "tables": tables_in}), tables)
+            sql = _model_sql(runner.complete({"question": question, "tables": tables_in}), tables_in)
             return {"sql": sql, "read_only": _is_read_only(sql)}
 
         table = _pick_table(question, tables)
