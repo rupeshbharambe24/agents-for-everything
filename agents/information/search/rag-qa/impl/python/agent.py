@@ -1,4 +1,5 @@
 from __future__ import annotations
+import difflib
 import re
 from typing import Any
 from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplementation
@@ -20,6 +21,52 @@ def _unknown() -> dict[str, Any]:
     return {"answer": _UNKNOWN, "citations": [], "supported": False}
 
 
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_STOP = {"the", "a", "an", "is", "are", "was", "were", "of", "for", "to", "in", "on", "and", "or", "what", "how",
+         "when", "where", "which", "who", "does", "do", "can", "my", "our", "your", "it", "its", "this", "that"}
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[\w\u0900-\u097F]+", text.lower())
+
+
+def _disagree(a: str, b: str) -> bool:
+    """Two sentences that state the same thing with a different value.
+
+    Word by word they must share at least three words and differ in exactly one place, and that
+    place must hold a number on both sides ("lasts 1 year" / "lasts 3 years") or be the final value
+    ("headquarters is Lisbon" / "... Porto"). "Plan A costs 10" / "Plan B costs 25" differ in two
+    places, so they describe different things, not a contradiction.
+    """
+    wa, wb = _words(a), _words(b)
+    ops = difflib.SequenceMatcher(a=wa, b=wb, autojunk=False).get_opcodes()
+    replaced = [op for op in ops if op[0] == "replace"]
+    equal = sum(i2 - i1 for tag, i1, i2, _, _ in ops if tag == "equal")
+    if len(replaced) != 1 or equal < 3:
+        return False
+    _, i1, i2, j1, j2 = replaced[0]
+    ra, rb = wa[i1:i2], wb[j1:j2]
+    if len(ra) > 2 or len(rb) > 2:
+        return False
+    numbers = any(_NUMBER.fullmatch(t) for t in ra) and any(_NUMBER.fullmatch(t) for t in rb)
+    return numbers or (i2 == len(wa) and j2 == len(wb))
+
+
+def _conflict(question: str, matches: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """An answer that says the retrieved documents disagree, if two of them do on this question."""
+    # Topic words match on their first five letters, so "return" finds "returned".
+    topic = {w[:5] for w in _words(question) if w not in _STOP and len(w) > 3}
+    split = [(m, s) for m in matches for s in re.split(r"(?<=[.!?\u0964])\s+", m["content"]) if s.strip()]
+    for x, (ma, sa) in enumerate(split):
+        for mb, sb in split[x + 1:]:
+            if ma["id"] != mb["id"] and topic & {w[:5] for w in _words(sa) if len(w) > 3} and _disagree(sa, sb):
+                return {"answer": f"The documents disagree: \"{sa}\" ({ma['title']}) but \"{sb}\" ({mb['title']}).",
+                        "citations": [{"source_id": str(ma["id"]), "title": ma["title"], "quote": sa},
+                                      {"source_id": str(mb["id"]), "title": mb["title"], "quote": sb}],
+                        "supported": False}
+    return None
+
+
 class RagQAAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
         res = runner.call_agent("search/semantic-search", {"query": input_data["question"], "documents": input_data["documents"], "top_k": 3})
@@ -27,6 +74,10 @@ class RagQAAgent(BaseAgentImplementation):
         matches = [m for m in matches if m["content"]]
         if not matches:
             return _unknown()
+        # Documents that contradict each other on the question are reported, never resolved by picking one.
+        conflict = _conflict(str(input_data["question"]), matches)
+        if conflict:
+            return conflict
         if runner.provider.config.name == "mock":
             top = matches[0]
             return {"answer": top["content"], "citations": [{"source_id": top["id"], "title": top["title"], "quote": top["content"][:180]}], "supported": True}

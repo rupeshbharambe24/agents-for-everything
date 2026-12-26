@@ -108,7 +108,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Offline mock mode answers with the top retrieved passage; connect a live model provider for a worded answer. In both modes, two retrieved documents that state the same thing with a different value ("lasts 1 year" / "lasts 3 years") are reported as a disagreement, never resolved by picking one. Disagreements worded differently are left to the live model. Retrieval is word overlap without stemming, so "return" doesn't match "returned".
 
 ## 📁 Files
 
