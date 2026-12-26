@@ -24,10 +24,62 @@ _DEFAULT_RULES: list[tuple[str, tuple[str, ...]]] = [
 ]
 
 
+# What each default route does, so a live model can route requests that share no keywords.
+_DEFAULT_SUMMARIES = {
+    "voice/voice-form-filler": "Fill in a form by talking: asks for each field by voice and confirms before submitting.",
+    "voice/speech-to-text": "Transcribe audio, recordings, voice notes and voicemails into text.",
+    "text/summarizer": "Summarize or condense documents, reports and long text into key points.",
+    "text/translator": "Translate text, emails and documents between languages.",
+    "text/structured-extractor": "Extract structured fields or JSON from free text against a schema.",
+    "search/web-search": "Search the web for current information, rules and news.",
+    "research/deep-researcher": "Investigate a topic across many sources and write a cited report.",
+    "documents/invoice-receipt-parser": "Read invoices, bills and receipts: vendor, amounts, tax and totals.",
+    "coding/code-reviewer": "Review code changes and pull requests for bugs and security issues.",
+    "coding/bug-fixer": "Diagnose and fix bugs, crashes, exceptions and errors in code.",
+    "data/text-to-sql": "Turn a question about data into a read-only SQL query.",
+    "guardrails/pii-redactor": "Mask personal data such as phone numbers, addresses, emails and ID numbers.",
+    "communication/inbox-triager": "Sort an email inbox by urgency and what needs action.",
+    "search/answer-engine": "Answer general questions with cited sources (the fallback route).",
+}
+
+
+def _model_route(input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any] | None:
+    candidates = input_data.get("candidates")
+    if not (isinstance(candidates, list) and candidates):
+        candidates = [{"id": aid, "summary": summary} for aid, summary in _DEFAULT_SUMMARIES.items()]
+    ids = [str(c.get("id", "")) for c in candidates if isinstance(c, dict)]
+    out = runner.complete({**input_data, "candidates": candidates})
+    agent_id = str(out.get("agent_id") or "").strip()
+    if agent_id not in ids:
+        return None  # an id outside the candidates is never routed to
+    try:
+        confidence = min(1.0, max(0.0, float(out.get("confidence", 0.8))))
+    except (TypeError, ValueError):
+        confidence = 0.8
+    alternatives = []
+    for alt in out.get("alternatives") or []:
+        aid = str(alt.get("agent_id") or "") if isinstance(alt, dict) else ""
+        if aid in ids and aid != agent_id and aid not in {a["agent_id"] for a in alternatives}:
+            try:
+                conf = round(min(1.0, max(0.0, float(alt.get("confidence", 0.3)))), 2)
+            except (TypeError, ValueError):
+                conf = 0.3
+            alternatives.append({"agent_id": aid, "confidence": conf})
+    args = out.get("arguments") if isinstance(out.get("arguments"), dict) else {}
+    return {
+        "agent_id": agent_id,
+        "arguments": {**args, "request": input_data["request"]},
+        "confidence": round(confidence, 2),
+        "alternatives": alternatives[: max(0, int(input_data.get("top_k", 3)) - 1)],
+    }
+
+
 class RouterAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
         if runner.provider.config.name != "mock":
-            return runner.complete(input_data)
+            routed = _model_route(input_data, runner)
+            if routed is not None:
+                return routed
 
         req = str(input_data["request"]).lower()
         top_k = int(input_data.get("top_k", 3))

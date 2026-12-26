@@ -108,7 +108,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Before summarising, the transcript is cleaned with fixed rules: greetings, fillers, small-talk questions, repeated status lines and injected instructions are dropped (the returned transcript is untouched). The filler list covers English and a few common words in Hindi, Spanish, German and French. The summary comes from `text/summarizer`, which uses a model in live mode; offline it takes the first sentences.
 
 ## 📁 Files
 

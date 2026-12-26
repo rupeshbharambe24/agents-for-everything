@@ -109,7 +109,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Form filling is deterministic: the caller gives the field values and the `afe/browser` server fills them; no model is used. Submitting always needs approval (`submit` is in `approval_required_for`). The built-in sandbox browser only reports what it would fill.
 
 ## 📁 Files
 

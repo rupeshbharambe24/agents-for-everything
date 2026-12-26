@@ -106,7 +106,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+The agent returns SQL; it never runs it. Run the result under a database role that can only read the tables you pass in. Questions asking to change data are refused before any model sees them. In live mode the model writes the query, and it is only returned if it is one read-only `SELECT` that uses nothing but the given tables and columns, their aliases and a small set of aggregate, date and string functions; anything else is refused. Offline queries are simple: a `COUNT(*)` or a column listing of the table the question names.
 
 ## 📁 Files
 

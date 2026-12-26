@@ -110,7 +110,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Requests are checked by rules in every mode; no model is used, because deciding what may be called must not depend on a model's judgement. Hostnames are not resolved, so a public name that points at an internal address is only caught by the `afe/http` server (see [SAFETY_REVIEW.md](SAFETY_REVIEW.md)).
 
 ## 📁 Files
 

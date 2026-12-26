@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import json
 import os
 
 from ._http import extract_json_object, post_json
-from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig
+from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig, user_message
 
 
 class GeminiProvider(BaseModelProvider):
@@ -35,7 +34,9 @@ class GeminiProvider(BaseModelProvider):
         payload = {
             "systemInstruction": {"parts": [{"text": request.system_prompt}]},
             "contents": [
-                {"role": "user", "parts": [{"text": json.dumps(request.user_payload, ensure_ascii=False)}]}
+                {"role": "user", "parts": [{"text": user_message(request)}] + [
+                    {"inline_data": {"mime_type": img.mime_type, "data": img.data}} for img in request.images
+                ]}
             ],
             "generationConfig": gen_cfg,
         }

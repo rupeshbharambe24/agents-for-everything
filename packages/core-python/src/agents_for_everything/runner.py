@@ -9,11 +9,11 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
-from ._compat import SchemaValidationError, validate_json_schema
+from ._compat import SchemaValidationError, inline_schema_refs, validate_json_schema
 from .manifest import discover_agents, find_repo_root, load_agent_manifest
 from .mcp import LocalMCPRegistry
 from .models import AgentManifest, RunContext, RunResult
-from .providers.base import BaseModelProvider, CompletionRequest
+from .providers.base import BaseModelProvider, CompletionRequest, inline_image
 from .providers.factory import resolve_provider
 from .safety import ApprovalHandler, SafetyPolicy
 from .tracing import TraceCollector
@@ -62,13 +62,27 @@ class AgentExecutionHelper:
         self.steps = 0
         self.cost_usd = 0.0
         self._declared_tools = set(manifest.required_tools) | set(manifest.optional_tools)
+        self._model_output_schema: dict[str, Any] | None = None
 
     def complete(
         self,
         payload: dict[str, Any],
         system_override: str | None = None,
+        *,
+        output_schema: dict[str, Any] | None = None,
+        images: list[Any] | None = None,
     ) -> dict[str, Any]:
-        """Invoke the configured LLM provider with schema enforcement."""
+        """Invoke the configured LLM provider with schema enforcement.
+
+        The model is asked for the agent's output schema, with shared-type refs
+        inlined, unless `output_schema` asks for a narrower intermediate shape.
+        `images` are `afe://types/ImageSource` objects sent to the model as images;
+        each must carry inline data (`base64` or a `data:` URI), or this raises
+        ValueError rather than send a vision task without its image.
+        """
+        parts = [inline_image(img) for img in images or []]
+        if any(part is None for part in parts):
+            raise ValueError("images must carry inline base64 data or a data: URI")
         self.steps += 1
         self.safety.enforce_limits(
             self.steps, time.monotonic() - self._start_time, self.cost_usd
@@ -82,11 +96,18 @@ class AgentExecutionHelper:
                 "afe.agent.id": self.manifest.id,
             },
         )
+        if output_schema is None:
+            if self._model_output_schema is None:
+                self._model_output_schema = inline_schema_refs(
+                    self.output_schema, self._parent_runner.types_dir
+                )
+            output_schema = self._model_output_schema
         resp = self.provider.complete(
             CompletionRequest(
                 system_prompt=system_override or self.system_prompt,
                 user_payload=payload,
-                output_schema=self.output_schema,
+                output_schema=output_schema,
+                images=[part for part in parts if part is not None],
             )
         )
         self.cost_usd += resp.cost_usd
@@ -121,7 +142,7 @@ class AgentExecutionHelper:
         return self.safety.require_approval(action, summary)
 
     def call_agent(self, agent_id: str, input_data: dict[str, Any]) -> dict[str, Any]:
-        """Invoke a composed subagent declared in `uses_agents`."""
+        """Invoke a composed subagent declared in `uses_agents`, on the same model provider."""
         if agent_id not in self.manifest.uses_agents:
             raise PermissionError(
                 f"Agent {self.manifest.id} attempted undeclared subagent call to {agent_id!r}"
@@ -130,6 +151,7 @@ class AgentExecutionHelper:
             agent_id,
             input_data,
             context=self.context,
+            provider=self.provider,
             tracer=self.tracer,
         )
         self.cost_usd += sub_res.cost_usd

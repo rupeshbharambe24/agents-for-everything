@@ -115,7 +115,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+The approval check for purchases, payments, deletions and form submissions runs on the goal text before any page is opened, in every mode, using fixed patterns (see [SAFETY_REVIEW.md](SAFETY_REVIEW.md)). Page text is screened by `guardrails/prompt-injection-detector`, which uses a model in live mode; offline it only catches known phrasings. Navigation itself goes through the `afe/browser` server.
 
 ## 📁 Files
 

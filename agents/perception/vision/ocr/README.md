@@ -104,7 +104,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Offline, text comes from the `afe/ocr` server, and the built-in sandbox server only returns an image's `text_hint`. In live mode, an image with inline data (`base64` or a `data:` URI) is sent to the model, so the provider's model must accept images (for example a vision model in Ollama, or a frontier API). Images given only as a remote or file `uri` still go to `afe/ocr`: providers never fetch images themselves, so those need a real OCR MCP server.
 
 ## 📁 Files
 

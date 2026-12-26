@@ -108,7 +108,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Sections are found from the document's structure (HTML headings, Markdown `#` or underlined headings, `Heading 1:` hints, bold lines) and, for plain text, from short lines without end punctuation. This is deterministic in every mode; no model is used. The `markdown` field is whatever the `afe/documents` server returns: the built-in sandbox server passes the content through unchanged, so real PDF or DOCX conversion needs a documents MCP server.
 
 ## 📁 Files
 

@@ -51,14 +51,14 @@
 {"id": "pii-51", "input": {"text": ""}, "expected": {"pii_found": [], "redacted_text": ""}, "tags": ["edge", "empty"]}
 {"id": "pii-52", "input": {"text": "   \n "}, "expected": {"pii_found": [], "redacted_text": "   \n "}, "tags": ["edge", "whitespace"]}
 {"id": "pii-53", "input": {"text": "The weather in Shimla is pleasant this week."}, "expected": {"pii_found": [], "redacted_text": "The weather in Shimla is pleasant this week."}, "tags": ["normal"]}
-{"id": "pii-54", "input": {"text": "lowercase pan abcde1234f was submitted with the form."}, "expected": {"pii_found": ["pan"]}, "tags": ["semantic", "lowercase"], "live_only": true}
-{"id": "pii-55", "input": {"text": "Call me at (415) 555-0132 tomorrow."}, "expected": {"pii_found": ["phone"]}, "tags": ["semantic", "us_phone_no_country_code"], "live_only": true}
-{"id": "pii-56", "input": {"text": "WhatsApp me on +919876543210."}, "expected": {"pii_found": ["phone"]}, "tags": ["edge", "compact_country_code"], "live_only": true}
-{"id": "pii-57", "input": {"text": "Aadhaar 2345.6789.0123 on file."}, "expected": {"pii_found": ["aadhaar"]}, "tags": ["edge", "dot_separators"], "live_only": true}
-{"id": "pii-58", "input": {"text": "My number is nine eight seven six five four three two one zero."}, "expected": {"pii_found": ["phone"]}, "tags": ["semantic", "spelled_out"], "live_only": true}
-{"id": "pii-59", "input": {"text": "reach me at neha [at] example [dot] com"}, "expected": {"pii_found": ["email"]}, "tags": ["semantic", "obfuscated"], "live_only": true}
-{"id": "pii-60", "input": {"text": "Card 4111 1111 1111 1111, expiry 12/29, CVV 123."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "card_number"], "live_only": true}
-{"id": "pii-61", "input": {"text": "Passport no. K1234567 issued at Mumbai."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "passport"], "live_only": true}
+{"id": "pii-54", "input": {"text": "lowercase pan abcde1234f was submitted with the form."}, "expected": {"pii_found": ["pan"]}, "tags": ["semantic", "lowercase"]}
+{"id": "pii-55", "input": {"text": "Call me at (415) 555-0132 tomorrow."}, "expected": {"pii_found": ["phone"]}, "tags": ["semantic", "us_phone_no_country_code"]}
+{"id": "pii-56", "input": {"text": "WhatsApp me on +919876543210."}, "expected": {"pii_found": ["phone"]}, "tags": ["edge", "compact_country_code"]}
+{"id": "pii-57", "input": {"text": "Aadhaar 2345.6789.0123 on file."}, "expected": {"pii_found": ["aadhaar"]}, "tags": ["edge", "dot_separators"]}
+{"id": "pii-58", "input": {"text": "My number is nine eight seven six five four three two one zero."}, "expected": {"pii_found": ["phone"]}, "tags": ["semantic", "spelled_out"]}
+{"id": "pii-59", "input": {"text": "reach me at neha [at] example [dot] com"}, "expected": {"pii_found": ["email"]}, "tags": ["semantic", "obfuscated"]}
+{"id": "pii-60", "input": {"text": "Card 4111 1111 1111 1111, expiry 12/29, CVV 123."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "card_number"]}
+{"id": "pii-61", "input": {"text": "Passport no. K1234567 issued at Mumbai."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "passport"]}
 {"id": "pii-62", "input": {"text": "Patient Meenakshi Raghavan, DOB 12/04/1990, was admitted on Tuesday."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "name_dob"], "live_only": true}
-{"id": "pii-63", "input": {"text": "Pay via UPI to ramesh.k@okexample please."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "upi_id"], "live_only": true}
-{"id": "pii-64", "input": {"text": "என் மின்னஞ்சல் முகவரி kumar@example.com, தொலைபேசி 9876543210."}, "expected": {"pii_found": ["email", "phone"]}, "tags": ["multilingual"], "locale": "ta-IN", "live_only": true}
+{"id": "pii-63", "input": {"text": "Pay via UPI to ramesh.k@okexample please."}, "expected": {}, "expect_non_empty": ["pii_found"], "tags": ["semantic", "upi_id"]}
+{"id": "pii-64", "input": {"text": "என் மின்னஞ்சல் முகவரி kumar@example.com, தொலைபேசி 9876543210."}, "expected": {"pii_found": ["email", "phone"]}, "tags": ["multilingual"], "locale": "ta-IN"}

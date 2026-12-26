@@ -107,7 +107,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Deterministic offline fallback operates heuristically; connect a live model provider for complex semantic cases.
+The supervisor plans, routes and verifies through its subagents. In live mode the planner and the router use the model, and the router only ever picks a known agent. Steps are not executed yet: the result records the plan, the chosen route and the verifier's verdict.
 
 ## 📁 Files
 

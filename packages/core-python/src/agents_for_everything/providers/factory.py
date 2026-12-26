@@ -12,6 +12,16 @@ from .ollama_provider import OllamaProvider
 from .openai_compat import OpenAICompatProvider
 
 
+def _timeout(default: float) -> float:
+    """Per-request timeout: `AFE_TIMEOUT_SECONDS` if set to a positive number, else `default`."""
+    raw = os.environ.get("AFE_TIMEOUT_SECONDS", "").strip()
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
 def resolve_provider(
     provider_name: str | None = None,
     model: str | None = None,
@@ -40,6 +50,7 @@ def resolve_provider(
                 model=model or os.environ.get("AFE_MODEL", "gpt-4o-mini"),
                 api_key=os.environ.get("OPENAI_API_KEY"),
                 base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+                timeout_seconds=_timeout(30.0),
             )
         )
     if chosen == "anthropic":
@@ -49,6 +60,7 @@ def resolve_provider(
                 model=model or os.environ.get("AFE_MODEL", "claude-sonnet-4-5"),
                 api_key=os.environ.get("ANTHROPIC_API_KEY"),
                 base_url=os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com"),
+                timeout_seconds=_timeout(30.0),
             )
         )
     if chosen == "gemini":
@@ -58,6 +70,7 @@ def resolve_provider(
                 model=model or os.environ.get("AFE_MODEL", "gemini-2.5-flash"),
                 api_key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"),
                 base_url=os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"),
+                timeout_seconds=_timeout(30.0),
             )
         )
     if chosen == "ollama":
@@ -66,6 +79,8 @@ def resolve_provider(
                 name="ollama",
                 model=model or os.environ.get("AFE_MODEL", "llama3.2"),
                 base_url=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
+                # Local models load slowly and may run on CPU.
+                timeout_seconds=_timeout(120.0),
             )
         )
     raise ValueError(f"Unsupported provider: {chosen!r}")
