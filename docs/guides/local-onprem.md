@@ -28,6 +28,8 @@ Live runs send the agent's output JSON Schema to the model, and Ollama uses it t
 AFE_OLLAMA_NUM_CTX=8192 uv run afe test text/classifier --live --provider ollama --model qwen2.5:7b
 ```
 
+Agents that read images, such as `vision/ocr`, send inline images (`base64` or a `data:` URI) to the model, so run them with a vision model (for example `--model qwen2.5vl:3b`). A text-only model can't read the image. Image URLs are never fetched by the providers.
+
 ## 2. Option B: Self-Hosted vLLM / llama.cpp (OpenAI-Compatible)
 
 ```bash

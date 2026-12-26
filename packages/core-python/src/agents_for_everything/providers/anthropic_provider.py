@@ -8,6 +8,16 @@ from ._http import extract_json_object, post_json
 from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig, user_message
 
 
+def _user_content(request: CompletionRequest, text: str) -> object:
+    if not request.images:
+        return text
+    # Images go before the text, as Anthropic recommends.
+    return [
+        {"type": "image", "source": {"type": "base64", "media_type": img.mime_type, "data": img.data}}
+        for img in request.images
+    ] + [{"type": "text", "text": text}]
+
+
 class AnthropicProvider(BaseModelProvider):
     """Calls Anthropic's `/v1/messages` API."""
 
@@ -30,7 +40,7 @@ class AnthropicProvider(BaseModelProvider):
             "max_tokens": request.max_tokens,
             "temperature": request.temperature,
             "system": request.system_prompt,
-            "messages": [{"role": "user", "content": user_msg}],
+            "messages": [{"role": "user", "content": _user_content(request, user_msg)}],
         }
         data = post_json(
             f"{base}/v1/messages",

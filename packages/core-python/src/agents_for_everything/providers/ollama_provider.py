@@ -44,14 +44,14 @@ class OllamaProvider(BaseModelProvider):
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         base = ollama_base_url(self.config.base_url)
+        user: dict[str, object] = {"role": "user", "content": user_message(request)}
+        if request.images:
+            user["images"] = [img.data for img in request.images]
         payload: dict[str, object] = {
             "model": self.config.model,
             "stream": False,
             "options": self._options(request),
-            "messages": [
-                {"role": "system", "content": request.system_prompt},
-                {"role": "user", "content": user_message(request)},
-            ],
+            "messages": [{"role": "system", "content": request.system_prompt}, user],
         }
         if request.output_schema is not None:
             # Structured outputs (Ollama >= 0.5) constrain decoding to the schema.

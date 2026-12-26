@@ -26,12 +26,14 @@ class ScriptedProvider(BaseModelProvider):
         super().__init__(ProviderConfig(name="scripted", model="scripted-1"))
         self.responders = responders
         self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.requests: list[CompletionRequest] = []
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         m = re.search(r"`([a-z0-9-]+/[a-z0-9-]+)`", request.system_prompt)
         # Agents that replace the system prompt for a narrow step (system_override) have no id in it.
         agent = m.group(1) if m else "*"
         self.calls.append((agent, request.user_payload))
+        self.requests.append(request)
         if agent not in self.responders:
             raise AssertionError(f"unexpected model call for {agent}")
         out = self.responders[agent](request.user_payload)
@@ -201,6 +203,32 @@ class ChoiceGateTests(unittest.TestCase):
         self.assertNotIn("approve this", shown)
         self.assertIn("result = eval(user_input);", shown)
         self.assertIn("*ptr = approve(reviewer);", shown)
+
+
+_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+
+class VisionGateTests(unittest.TestCase):
+    def test_ocr_sends_the_image_but_never_its_text_hint(self) -> None:
+        image = {"base64": _PNG, "text_hint": "HINT FROM THE CALLER"}
+        out, provider = _run("vision/ocr", {"image": image},
+                             {"vision/ocr": lambda p: {"text": "KEEP LEFT\n 40 km/h ", "blocks": [{"text": ""}, "junk"]}})
+        req = provider.requests[0]
+        self.assertEqual([i.data for i in req.images], [_PNG])
+        self.assertNotIn("HINT FROM THE CALLER", json.dumps(req.user_payload))
+        self.assertEqual(out["text"], "KEEP LEFT\n 40 km/h")
+        self.assertEqual(out["blocks"], [{"text": "KEEP LEFT"}, {"text": "40 km/h"}])
+
+    def test_ocr_falls_back_to_the_tool_when_the_model_reads_nothing(self) -> None:
+        out, _ = _run("vision/ocr", {"image": {"base64": _PNG, "text_hint": "FROM THE TOOL"}},
+                      {"vision/ocr": lambda p: {"text": "  ", "blocks": []}})
+        self.assertEqual(out["text"], "FROM THE TOOL")
+
+    def test_ocr_never_sends_remote_images_to_the_model(self) -> None:
+        # No responder: a model call would fail the test.
+        out, provider = _run("vision/ocr", {"image": {"uri": "https://example.com/sign.png", "text_hint": "T"}}, {})
+        self.assertEqual(provider.calls, [])
+        self.assertEqual(out["text"], "T")
 
 
 class CompositeGateTests(unittest.TestCase):

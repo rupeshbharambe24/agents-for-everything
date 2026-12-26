@@ -8,6 +8,14 @@ from ._http import extract_json_object, post_json
 from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig, user_message
 
 
+def _user_content(request: CompletionRequest) -> object:
+    if not request.images:
+        return user_message(request)
+    return [{"type": "text", "text": user_message(request)}] + [
+        {"type": "image_url", "image_url": {"url": f"data:{img.mime_type};base64,{img.data}"}} for img in request.images
+    ]
+
+
 class OpenAICompatProvider(BaseModelProvider):
     """Calls Chat Completions endpoints compatible with the OpenAI API."""
 
@@ -30,7 +38,7 @@ class OpenAICompatProvider(BaseModelProvider):
             "max_tokens": request.max_tokens,
             "messages": [
                 {"role": "system", "content": request.system_prompt},
-                {"role": "user", "content": user_message(request)},
+                {"role": "user", "content": _user_content(request)},
             ],
         }
         if request.output_schema is not None:

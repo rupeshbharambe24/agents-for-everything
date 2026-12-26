@@ -34,7 +34,9 @@ class GeminiProvider(BaseModelProvider):
         payload = {
             "systemInstruction": {"parts": [{"text": request.system_prompt}]},
             "contents": [
-                {"role": "user", "parts": [{"text": user_message(request)}]}
+                {"role": "user", "parts": [{"text": user_message(request)}] + [
+                    {"inline_data": {"mime_type": img.mime_type, "data": img.data}} for img in request.images
+                ]}
             ],
             "generationConfig": gen_cfg,
         }

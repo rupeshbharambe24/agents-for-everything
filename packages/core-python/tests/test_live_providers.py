@@ -10,13 +10,15 @@ from unittest import mock
 
 from agents_for_everything import AgentRunner, RunContext, find_repo_root
 from agents_for_everything._compat import inline_schema_refs
-from agents_for_everything.providers import factory, gemini_provider, ollama_provider, openai_compat
+from agents_for_everything.providers import anthropic_provider, factory, gemini_provider, ollama_provider, openai_compat
 from agents_for_everything.providers._http import ProviderHTTPError
 from agents_for_everything.providers.base import (
     BaseModelProvider,
     CompletionRequest,
     CompletionResponse,
+    ImagePart,
     ProviderConfig,
+    inline_image,
 )
 
 TYPES_DIR = find_repo_root() / "spec" / "types"
@@ -142,6 +144,10 @@ spec:
         "from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplementation\n\n"
         "class TaskListerAgent(BaseAgentImplementation):\n"
         "    def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:\n"
+        "        if input_data.get('text') == 'remote-image':\n"
+        "            return runner.complete({'text': 'x'}, images=[{'uri': 'https://example.com/a.png'}])\n"
+        "        if input_data.get('text') == 'image':\n"
+        "            return runner.complete({'text': 'x'}, images=[{'base64': input_data['png']}])\n"
         "        if input_data.get('text') == 'narrow':\n"
         "            out = runner.complete({'text': 'x'}, output_schema={'type': 'object', 'properties': {'n': {'type': 'integer'}}})\n"
         "            return {'tasks': [{'title': str(out)}]}\n"
@@ -177,6 +183,19 @@ class HelperCompleteSchemaTests(unittest.TestCase):
             self.agent_dir, {"text": "narrow"}, context=RunContext(), provider=provider
         )
         self.assertEqual(provider.requests[0].output_schema, {"type": "object", "properties": {"n": {"type": "integer"}}})
+
+    def test_inline_images_reach_the_provider(self) -> None:
+        provider = _CapturingProvider()
+        AgentRunner(repo_root=self.tmp).run(
+            self.agent_dir, {"text": "image", "png": _PNG}, context=RunContext(), provider=provider
+        )
+        self.assertEqual([(i.data, i.mime_type) for i in provider.requests[0].images], [(_PNG, "image/png")])
+
+    def test_images_without_inline_data_are_refused(self) -> None:
+        provider = _CapturingProvider()
+        with self.assertRaises(ValueError):
+            AgentRunner(repo_root=self.tmp).run(self.agent_dir, {"text": "remote-image"}, context=RunContext(), provider=provider)
+        self.assertEqual(provider.requests, [])
 
 
 _SCHEMA = {"type": "object", "required": ["label"], "properties": {"label": {"enum": ["a", "b"]}}}
@@ -323,3 +342,76 @@ class TimeoutConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+
+def _image_request() -> CompletionRequest:
+    return CompletionRequest(system_prompt="s", user_payload={"task": "read"}, images=[ImagePart(_PNG, "image/png")])
+
+
+class InlineImageTests(unittest.TestCase):
+    def test_base64_with_type_sniffed_from_the_data(self) -> None:
+        part = inline_image({"base64": _PNG[:20] + "\n" + _PNG[20:]})
+        self.assertEqual((part.data, part.mime_type), (_PNG, "image/png"))
+        self.assertEqual(inline_image({"base64": _PNG, "mime_type": "IMAGE/JPEG"}).mime_type, "image/jpeg")
+        self.assertEqual(inline_image({"base64": _PNG, "mime_type": "text/html"}).mime_type, "image/png")
+
+    def test_data_uri(self) -> None:
+        part = inline_image({"uri": f"data:image/webp;base64,{_PNG}"})
+        self.assertEqual((part.data, part.mime_type), (_PNG, "image/webp"))
+
+    def test_nothing_is_fetched_or_guessed(self) -> None:
+        for source in ({"uri": "https://example.com/a.png"}, {"uri": "file:///etc/passwd"}, {"text_hint": "STOP"},
+                       {"base64": "not base64!"}, {"base64": ""}, "iVBOR", None):
+            self.assertIsNone(inline_image(source), source)
+
+    def test_oversized_images_are_refused(self) -> None:
+        from agents_for_everything.providers import base
+        with mock.patch.object(base, "MAX_IMAGE_BYTES", 10):
+            self.assertIsNone(inline_image({"base64": _PNG}))
+
+
+class ProviderImageTests(unittest.TestCase):
+    def _capture(self, module, provider, reply):
+        calls: list[dict] = []
+
+        def fake_post(url, payload, headers, timeout_seconds=30.0):
+            calls.append(payload)
+            return reply
+
+        with mock.patch.object(module, "post_json", fake_post):
+            provider.complete(_image_request())
+        return calls[0]
+
+    def test_ollama_sends_images_on_the_user_message(self) -> None:
+        p = ollama_provider.OllamaProvider(ProviderConfig(name="ollama", model="m", base_url="http://x"))
+        sent = self._capture(ollama_provider, p, {"message": {"content": "{}"}})
+        self.assertEqual(sent["messages"][1]["images"], [_PNG])
+
+    def test_openai_compat_sends_a_data_url_part(self) -> None:
+        p = openai_compat.OpenAICompatProvider(ProviderConfig(name="openai", model="m", api_key="k", base_url="http://x"))
+        sent = self._capture(openai_compat, p, {"choices": [{"message": {"content": "{}"}}]})
+        parts = sent["messages"][1]["content"]
+        self.assertEqual(parts[0]["type"], "text")
+        self.assertEqual(parts[1], {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{_PNG}"}})
+
+    def test_anthropic_sends_an_image_block_before_the_text(self) -> None:
+        p = anthropic_provider.AnthropicProvider(ProviderConfig(name="anthropic", model="m", api_key="k", base_url="http://x"))
+        sent = self._capture(anthropic_provider, p, {"content": [{"type": "text", "text": "{}"}]})
+        blocks = sent["messages"][0]["content"]
+        self.assertEqual(blocks[0], {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _PNG}})
+        self.assertEqual(blocks[1]["type"], "text")
+
+    def test_gemini_sends_inline_data(self) -> None:
+        p = gemini_provider.GeminiProvider(ProviderConfig(name="gemini", model="m", api_key="k", base_url="http://x"))
+        sent = self._capture(gemini_provider, p, {"candidates": []})
+        self.assertEqual(sent["contents"][0]["parts"][1], {"inline_data": {"mime_type": "image/png", "data": _PNG}})
+
+    def test_requests_without_images_are_unchanged(self) -> None:
+        p = openai_compat.OpenAICompatProvider(ProviderConfig(name="openai", model="m", api_key="k", base_url="http://x"))
+        calls: list[dict] = []
+        with mock.patch.object(openai_compat, "post_json", lambda u, pl, h, timeout_seconds=30.0: calls.append(pl) or {"choices": [{"message": {"content": "{}"}}]}):
+            p.complete(CompletionRequest(system_prompt="s", user_payload={"a": 1}))
+        self.assertIsInstance(calls[0]["messages"][1]["content"], str)
