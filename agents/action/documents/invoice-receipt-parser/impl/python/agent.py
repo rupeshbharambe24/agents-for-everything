@@ -3,15 +3,17 @@ import re
 from typing import Any
 from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplementation
 
+# Labels tolerate common OCR swaps ("Sub-T0tal", "G5T", "Vend0r") and Hindi labels.
 _AMOUNT = r"(?:INR|USD|EUR|Rs\.?|\$|₹|€)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)"
 # "Label (5%) : amount", "Label @ 6%: amount", "Label ; amount" (OCR'd colons).
 _SEP = r"\s*(?:\([^)\n]*\)|@\s*[\d.]+\s*%)?\s*[:;]\s*"
-_SUBTOTAL = re.compile(r"^\W*(?:sub[\s-]?total|taxable\s+value)" + _SEP + _AMOUNT, re.I | re.M)
-_TAX = re.compile(r"^\W*(?:tax|gst|vat|cgst|sgst|igst|utgst)" + _SEP + _AMOUNT, re.I | re.M)
-_TOTAL = re.compile(r"^\W*(?:grand\s+)?total(?:\s+amount)?(?:\s+payable|\s+due)?" + _SEP + _AMOUNT, re.I | re.M)
+_SUBTOTAL = re.compile(r"^\W*(?:sub[\s-]?t[o0]ta[l1]|taxable\s+value|उप[\s-]?योग)" + _SEP + _AMOUNT, re.I | re.M)
+_TAX = re.compile(r"^\W*(?:tax|[gc]?[s5]?g[s5]t|igst|utgst|vat|जीएसटी)" + _SEP + _AMOUNT, re.I | re.M)
+_TOTAL = re.compile(r"^\W*(?:grand\s+)?(?:t[o0]ta[l1]|कुल)(?:\s+amount|\s+राशि)?(?:\s+payable|\s+due)?" + _SEP + _AMOUNT, re.I | re.M)
 _LINE_ITEM = re.compile(r"^\W*line\s*\d+\s*:.*?([0-9][0-9,]*(?:\.[0-9]+)?)\s*$", re.I | re.M)
-_VENDOR = re.compile(r"Vendor:\s*(.+)", re.I)
-_INVOICE_NO = re.compile(r"Invoice\s*(?:No\.?|Number|#)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9/-]*)", re.I)
+_VENDOR = re.compile(r"(?:V[e3]nd[o0]r|विक्रेता)\s*:\s*(.+)", re.I)
+_INVOICE_NO = re.compile(
+    r"(?:Invoice|बिल)\s*(?:No\.?|Number|#|संख्या)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9/-]*)", re.I)
 
 
 def _num(raw: str) -> float:
