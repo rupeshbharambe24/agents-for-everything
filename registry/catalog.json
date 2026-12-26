@@ -18630,7 +18630,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:91ba6ccbc94e87350605a3d85568f8d1eb82c19b2f145d9b2cb22285083978d3",
+      "digest": "sha256:cf6122b7c81818dd6f356125a73a5b32f83f0176db4d4f488fd4e68fd6cea1e0",
       "summary": "Extracts printed and handwritten text with layout blocks from images and scans.",
       "tools": {
         "required": [
