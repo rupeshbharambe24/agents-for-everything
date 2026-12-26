@@ -6,10 +6,26 @@ from agents_for_everything.runner import AgentExecutionHelper, BaseAgentImplemen
 _MONTHS = {"january": "01", "jan": "01", "february": "02", "feb": "02", "march": "03", "mar": "03", "april": "04", "apr": "04", "may": "05", "june": "06", "jun": "06", "july": "07", "jul": "07", "august": "08", "aug": "08", "september": "09", "sep": "09", "october": "10", "oct": "10", "november": "11", "nov": "11", "december": "12", "dec": "12"}
 _INDIC_NUMBERS = {"pachas hazaar": 50000, "pachas hajar": 50000, "ek lakh": 100000, "bees hazaar": 20000, "das hazaar": 10000}
 
+def _model_extract(input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
+    """The model reads the values; only requested fields with a stated value are kept."""
+    wanted = [f["id"] if isinstance(f, dict) else str(f) for f in input_data.get("fields", [])]
+    out = runner.complete(input_data)
+    raw = out.get("extracted") if isinstance(out.get("extracted"), dict) else {}
+    extracted = {k: v for k, v in raw.items() if k in wanted and v not in (None, "", [], {})}
+    conf_in = out.get("confidence") if isinstance(out.get("confidence"), dict) else {}
+    confidence = {}
+    for k in extracted:
+        try:
+            confidence[k] = round(min(1.0, max(0.0, float(conf_in.get(k, 0.8)))), 2)
+        except (TypeError, ValueError):
+            confidence[k] = 0.8
+    return {"extracted": extracted, "confidence": confidence}
+
+
 class StructuredExtractorAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
         if runner.provider.config.name != "mock":
-            return runner.complete(input_data)
+            return _model_extract(input_data, runner)
         text = str(input_data["text"])
         fields = [f["id"] if isinstance(f, dict) else str(f) for f in input_data.get("fields", [])]
         out: dict[str, Any] = {}
