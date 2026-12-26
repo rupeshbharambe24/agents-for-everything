@@ -108,7 +108,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Deterministic offline fallback operates heuristically; connect a live model provider for complex semantic cases.
+Chunking is deterministic in every mode, so re-ingesting a document always gives the same chunk ids; no model is used. Chunks break at sentences, Markdown sections and Q&A pairs, and only a sentence longer than `chunk_size` is split, at word boundaries. Sentence ends are found from `. ! ? ।`, so text in scripts that end sentences differently is packed by length.
 
 ## 📁 Files
 

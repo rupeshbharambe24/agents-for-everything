@@ -106,7 +106,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Audio comes from a TTS server; no model is used. The built-in sandbox server returns a placeholder `audio_uri` and an estimated duration.
 
 ## 📁 Files
 

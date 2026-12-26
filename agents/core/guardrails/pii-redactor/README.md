@@ -103,7 +103,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Deterministic offline fallback operates heuristically; connect a live model provider for complex semantic cases.
+Masking is rule-first in every mode: e-mail addresses, phone numbers (Indian, US and spelled-out), PAN, Aadhaar, SSN, Luhn-valid card numbers, passport numbers, UPI IDs and dates of birth are found by patterns. Names and street addresses are only masked in live mode, where the model sees the already-masked text and can add spans but not remove any. Long digit sequences may be masked as Aadhaar numbers even when they are something else.
 
 ## 📁 Files
 

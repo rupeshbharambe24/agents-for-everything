@@ -107,7 +107,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Calculations are deterministic in every mode, including `--live`: no model does the arithmetic. Cell values are read as numbers when they are numbers or numeric text such as `$1,200.00`, `₹1,25,000`, `12,50`, `1.2k`, `1.5e3` or `12 kg`; anything else is skipped. `12,500` is read as twelve thousand five hundred and `12,5` as twelve and a half. Supported operations are `sum`, `avg`, `count` and `max`.
 
 ## 📁 Files
 

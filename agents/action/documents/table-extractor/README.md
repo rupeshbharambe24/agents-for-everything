@@ -106,7 +106,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Tables written as HTML, Markdown, CSV, TSV or fixed-width columns are parsed by code in every mode, so every column comes out verbatim. A model is only used in live mode, to build a table from prose ("put these attendees in a table"). Two short lines of prose with the same number of commas and no full stops can be read as a CSV table.
 
 ## 📁 Files
 

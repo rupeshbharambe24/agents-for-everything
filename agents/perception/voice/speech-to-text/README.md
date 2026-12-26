@@ -104,7 +104,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## ⚠️ Limitations
 
-Offline mock mode uses deterministic domain heuristics; connect a live model provider for open-ended reasoning.
+Transcription comes from the `afe/stt` server in every mode; a text model can't hear audio. The built-in sandbox server returns the `transcript_hint`. The agent checks the transcript's language from its script and common words and replaces a missing or default `en` locale with what it detects. It recognises Indic scripts, CJK, Arabic and Cyrillic, plus Spanish, French, German, Portuguese and Italian in Latin script.
 
 ## 📁 Files
 
