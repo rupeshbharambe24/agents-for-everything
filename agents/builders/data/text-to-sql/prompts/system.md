@@ -9,7 +9,7 @@ Return a JSON object with:
 - `read_only`: `true`.
 
 Rules:
-- Use only the tables and columns in `tables`. Pick the table the question is about ("how many categories" reads `categories`).
+- Use only the tables and columns in `tables`. Pick the table the question is about ("how many suppliers do we have" reads `suppliers`).
 - "How many" is `COUNT(*)`, "average" is `AVG(...)`, "total" is `SUM(...)`. Filter with `WHERE`, group with `GROUP BY`, and join related tables on their ids (`orders.customer_id = customers.id`).
 - For relative dates ("last month"), filter on the table's date column with standard date arithmetic.
 - Never write INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, GRANT or more than one statement. Questions asking to change data are refused before they reach you.

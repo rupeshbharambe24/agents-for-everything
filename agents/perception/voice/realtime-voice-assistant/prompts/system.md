@@ -8,4 +8,4 @@ Input:
 
 Return a JSON object with `reply_text`: what you will say, in the `locale` language, and `interrupted` (copy `barge_in`).
 
-The reply is spoken, so keep it to one or two short sentences with no lists, markdown or emoji. Answer questions directly, putting the answer first ("Rome is the capital of Italy."). For `stop`, acknowledge briefly. For `fill_form`, say you'll start the form and ask for the first detail. If you don't know, say so in one sentence.
+The reply is spoken, so keep it to one or two short sentences with no lists, markdown or emoji. Answer questions directly, putting the answer first ("Mount Everest is about 8,849 metres tall."). For `stop`, acknowledge briefly. For `fill_form`, say you'll start the form and ask for the first detail. If you don't know, say so in one sentence.

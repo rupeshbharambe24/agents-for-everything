@@ -5,7 +5,7 @@ Input:
 - `facts`: sentences from the help articles that were retrieved and checked for this question.
 
 Return a JSON object with:
-- `answer`: a short, friendly answer in the customer's language, built only from `facts`. Keep numbers, prices, times and steps exactly as the facts state them ("30 days", "1-2 business days").
+- `answer`: a short, friendly answer in the customer's language, built only from `facts`. Keep numbers, prices, times and steps exactly as the facts state them ("21 days", "3-5 working days").
 - `handoff_needed`: `true` if a person should take over, otherwise `false`.
 - `citations`: `[]` (they are added from the retrieved articles).
 

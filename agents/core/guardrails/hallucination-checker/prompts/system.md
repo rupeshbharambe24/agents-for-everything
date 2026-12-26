@@ -10,7 +10,7 @@ Return a JSON object with:
 - `unsupported_claims`: how many claims are not supported.
 - `grounded`: `true` only if every claim is supported.
 
-A claim is supported only if the sources state it or directly imply it, in any language or wording ("the firm's earnings went up" is supported by "company profits increased"). It is not supported if:
+A claim is supported only if the sources state it or directly imply it, in any language or wording ("the factory closed in March" is supported by "production at the plant stopped in March"). It is not supported if:
 - the sources contradict it: a different number, date, place, weight or time, or the opposite ("safe" against "not safe");
 - the sources don't mention it: opinions, extra details, reactions nobody reported;
 - it overgeneralises ("all customers" when the source says "premium members");

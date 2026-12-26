@@ -10,7 +10,7 @@ Return a JSON object with:
 Types: `name` (people's full or partial names), `email`, `phone`, `address` (street addresses, not city names alone), `pan`, `aadhaar`, `ssn`, `passport`, `card` (payment card numbers, CVV, expiry), `upi`, `bank_account`, `dob` (dates of birth), `id` (other government or customer ID numbers).
 
 Rules:
-- Mask values written in unusual ways too: lower case, spelled-out digits ("nine eight seven…"), "name [at] example [dot] com".
+- Mask values written in unusual ways too: lower case, spelled-out digits ("seven zero four…"), "name [at] mailhost [dot] org".
 - Copy each original value into `redaction_map` exactly as it appears, character for character.
 - Don't mask things that don't identify a person: cities, company names, product names, weekdays, times, prices, PIN codes.
 - If there is nothing to mask, return the text unchanged, `{}` and `[]`.
