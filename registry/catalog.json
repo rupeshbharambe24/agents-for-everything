@@ -1089,7 +1089,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:876400609735cbcb3b1369d5658a40ac75e9904e6fa8d34e205b559dfd23c29b",
+      "digest": "sha256:9925655c92863689096b14107652ffa77c9cddd04560c87300570f66bd2ec475",
       "summary": "Extracts vendor, date, line items, GST/VAT tax, and total from invoices and verifies the math.",
       "tools": {
         "required": [
@@ -1288,7 +1288,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:17beddaf09ac53550d3993aaebf4606acf1975cbcf4d38572ce09065ad0e462e",
+      "digest": "sha256:c4ee2c74ff2315daf72703a518617d5a01a50ecbf3e344b6ee7a0bd35149e6ab",
       "summary": "Extracts Markdown, CSV, or raw text tables into structured row dictionaries.",
       "tools": {
         "required": [
@@ -2118,7 +2118,7 @@
       "safety_level": "S2",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:197d4be5346c08597438c4a7060fe8bf5f3778d3d0f33eb636d1f5a2261255f3",
+      "digest": "sha256:9404903e5cb42839390d856ac797e54c39c3cdaa14d58d12343c269e3de1baa5",
       "summary": "Diagnoses bugs from stack traces, proposes a patch, adds regression tests, and verifies review.",
       "tools": {
         "required": [
@@ -2254,7 +2254,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:eb22a42a341563c6be567e20596fad63e9f1e113d79a3b5d7885ea8034bfea59",
+      "digest": "sha256:1b08dd243180928e2375fe232e518639143665a68be8f0faa6052d55ca53b2b4",
       "summary": "Reviews code diffs for bugs, security risks, bare excepts, and maintainability issues.",
       "tools": {
         "required": [
@@ -3241,7 +3241,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:430feb54877b1bc564c2b824595204d8b1e972ef653d2a1f8812556f33e13494",
+      "digest": "sha256:c3bd106e1f6c17491b808332fdbae5d4d46f70b1af56abd07d08284a890cb7c7",
       "summary": "Converts natural-language questions into safe read-only SELECT queries against a schema.",
       "tools": {
         "required": [
@@ -4375,7 +4375,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:efd14af8f65b871fa95a6bf669aaf5ddf8ce8d007fff4237916f6b2afbe98e6d",
+      "digest": "sha256:424f42a9c0a5e51c8870a3446700c1705e93b7ac44ba5261a215a267d41997fe",
       "summary": "Summarizes Slack, Teams, WhatsApp, or Discord threads with decisions and open asks.",
       "tools": {
         "required": [
@@ -4504,7 +4504,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:448f3a96ca6e07de023f63cdc0de85ccccf5896dce9a7a6c07b53de41d69b654",
+      "digest": "sha256:7bf2b89dd4a93ae86dbb30393de14281c3f256d857657682925ba7047d869e7d",
       "summary": "Sorts, prioritizes, and labels emails; surfaces urgent threads and reply-needed items.",
       "tools": {
         "required": [
@@ -6909,7 +6909,7 @@
       "safety_level": "S2",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:41ce624d478cb62aa808f0731ecdfaca63f2241ef296cf168c8101f73a6d33c7",
+      "digest": "sha256:e464ea4085d53cf93900cdd170ce578c452567ba9d3a9cb42838b15308d5a84f",
       "summary": "Pulls concrete tasks with owners and due dates from meeting notes, transcripts, or chats.",
       "tools": {
         "required": [
@@ -8656,7 +8656,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:6c76181ae5e9a7dabc09636442010697c61fbb13d6f1f4796d8c36c9cb4e5bad",
+      "digest": "sha256:e8e05d0e8e99ad1fd1d3b075ccdc54980117365f026f9d8db3f4918a094a1eca",
       "summary": "Answers customer questions from KB docs with citations and flags handoffs when uncertain.",
       "tools": {
         "required": [
@@ -8723,7 +8723,7 @@
       "safety_level": "S2",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:2f7d4bf2b7902ea256d1c85bec7b1bab302e4fc680aed15efffe9883d573c901",
+      "digest": "sha256:485bfda7daea5bda628c77b38ade6c6d5e82227030b27791aad1e43870407d1f",
       "summary": "Classifies, prioritizes, and routes incoming support tickets cleanly.",
       "tools": {
         "required": [
@@ -9170,7 +9170,7 @@
       "safety_level": "S0",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:594ad835acddeddfb0dd57f8b7feee2625aab0dfe0516a17a1781c781964ee4e",
+      "digest": "sha256:eb14bcf48de5b391a9f97443404b91d9c3323529dd794f589f56f817ec5baff9",
       "summary": "Checks each claim in an answer against provided sources and flags unsupported statements.",
       "tools": {
         "required": [],
@@ -9200,7 +9200,7 @@
       "safety_level": "S0",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:c221e501128d3244f128df85987312e73b3d29a360a785968af3d51a601b5955",
+      "digest": "sha256:aed9ec864b47d0fb99254f1a96ed2bab2676b1bf1fdf6ca6daa95d549cdcb993",
       "summary": "Detects and masks personal data (emails, phones, Aadhaar, PAN, SSN, card numbers) reversibly.",
       "tools": {
         "required": [],
@@ -9260,7 +9260,7 @@
       "safety_level": "S0",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:84c0c5d2103190bed2f670b5cf41e07f04379f2af00ceb24a63a221629a79453",
+      "digest": "sha256:07b824f62dbcdef955a3167d8d88c58ac20fda9705644d954bfa49807f5d1c24",
       "summary": "Scans untrusted content (web pages, emails, files, speech transcripts) for hidden prompt-injection instructions.",
       "tools": {
         "required": [],
@@ -9484,7 +9484,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:c669511e788c0c9beac243e4f6176aba84f7c2f2be2bc3ad8f0756b6a6548531",
+      "digest": "sha256:daf77252dc7101e9db4bc6627e52f08573ddd8f2ebd334c718cdcf3c9da5ef8c",
       "summary": "Recalls relevant memories for the current task, ranked and deduplicated.",
       "tools": {
         "required": [
@@ -10056,7 +10056,7 @@
       "safety_level": "S0",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:de6780d10ffc9a2ada5fa70592efca882b5d286756b59afb2b0765ba7f1dc043",
+      "digest": "sha256:f81eebe201fd7ddb17c79b0fa6887f10b6c4a6ff211db96e93ead46bf57de3f3",
       "summary": "Classifies a user request and selects the best matching agent or team with extracted arguments.",
       "tools": {
         "required": [],
@@ -14492,7 +14492,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:318c93e531e3566d732b31ff05f56593c624cc31c68048e92494f1464d73c901",
+      "digest": "sha256:70e98be693834567f71d09023a4256e05a5b58ee5b640fefff4d08bc7bb09a6f",
       "summary": "Hybrid keyword + vector search over private document corpora with top-k ranking.",
       "tools": {
         "required": [
@@ -14649,7 +14649,7 @@
       "safety_level": "S0",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:d3e22a519224781580107e7ccdd58e526b5b8f1377a4977d7b42bba67d7d2ec1",
+      "digest": "sha256:83fc88ea929e34774e9775a5cf75835a3022b7c765430fcc1eb02b6c27acfd6d",
       "summary": "Extracts named entities (people, organizations, dates, amounts, emails) from unstructured text.",
       "tools": {
         "required": [],
@@ -19117,7 +19117,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:adc2188d973bb811c80ee304e50e45109c386e5b97263c33afdb0b5e3fde91eb",
+      "digest": "sha256:938f40ad3ded893bd531de9a5e1ee4baa97f5751befd5a552eb307becc06e4fa",
       "summary": "Full-duplex speech assistant with low latency, interruption handling, and tool dispatch.",
       "tools": {
         "required": [
@@ -19301,7 +19301,7 @@
       "safety_level": "S1",
       "verified": true,
       "badge": "verified",
-      "digest": "sha256:47799f1dcdce29a267af4490213eb91943ba1a0bc8de7718bdd550e2d972bda5",
+      "digest": "sha256:d9128c69c724a062f0a195b0d992bab8b71bf2106fcb310bb24c5f0fde0e8cf0",
       "summary": "Maps spoken commands to structured app actions or function calls.",
       "tools": {
         "required": [
