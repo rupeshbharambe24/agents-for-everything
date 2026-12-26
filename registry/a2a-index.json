@@ -2531,7 +2531,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:8b7ea1fe4d66de45bb6607e47127eb359b24b7a8240064d529d6ca7fe17076f5"
+        "digest": "sha256:876400609735cbcb3b1369d5658a40ac75e9904e6fa8d34e205b559dfd23c29b"
       },
       "url": "agents/action/documents/invoice-receipt-parser/"
     },
@@ -2974,7 +2974,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:1a595a23805277daff30b71a05ee47c556183780da7b5b43bedae1e848e8ebbd"
+        "digest": "sha256:17beddaf09ac53550d3993aaebf4606acf1975cbcf4d38572ce09065ad0e462e"
       },
       "url": "agents/action/documents/table-extractor/"
     },
@@ -4982,7 +4982,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:d22757dd5b7ef730c0f2495d1e9c462d3273f73f0a5ba1d3dad876cbe717e666"
+        "digest": "sha256:197d4be5346c08597438c4a7060fe8bf5f3778d3d0f33eb636d1f5a2261255f3"
       },
       "url": "agents/builders/coding/bug-fixer/"
     },
@@ -5249,7 +5249,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:db9bc9eeebc9df51e3c07b2fd4671dfb51ee89dafdc838142f8de1c17fad81c8"
+        "digest": "sha256:eb22a42a341563c6be567e20596fad63e9f1e113d79a3b5d7885ea8034bfea59"
       },
       "url": "agents/builders/coding/code-reviewer/"
     },
@@ -5317,7 +5317,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:2b2c8200e319068d91cb52fa688f9b8227500956d1f5433164220465f552c59f"
+        "digest": "sha256:e546f01af92b5b937dd4bd9ae3e35d803167bd5867365ab4b97c9320d313dd88"
       },
       "url": "agents/builders/coding/codebase-qa/"
     },
@@ -7525,7 +7525,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:a732b5f976548793f33246b28c7c74bad430b6e3b78478aa8cc3ee2a26b08773"
+        "digest": "sha256:430feb54877b1bc564c2b824595204d8b1e972ef653d2a1f8812556f33e13494"
       },
       "url": "agents/builders/data/text-to-sql/"
     },
@@ -10202,7 +10202,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:1a1e80d1d66ed3656b9e4a0d9712e31ca5239b7e818827c0e7ecca651cd9d163"
+        "digest": "sha256:efd14af8f65b871fa95a6bf669aaf5ddf8ce8d007fff4237916f6b2afbe98e6d"
       },
       "url": "agents/business/communication/chat-summarizer/"
     },
@@ -10499,7 +10499,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:89b0bfc303e93c828d8d03634abe2f13ac1e88e6482529796628d0f2a7330ec7"
+        "digest": "sha256:448f3a96ca6e07de023f63cdc0de85ccccf5896dce9a7a6c07b53de41d69b654"
       },
       "url": "agents/business/communication/inbox-triager/"
     },
@@ -16351,7 +16351,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:d3737c6ed7459557acd6420fb8884f9b4bb94711ff5a92fcc5b349dac45ee841"
+        "digest": "sha256:41ce624d478cb62aa808f0731ecdfaca63f2241ef296cf168c8101f73a6d33c7"
       },
       "url": "agents/business/meetings/action-item-extractor/"
     },
@@ -20318,7 +20318,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:c97f8999b11582c7bbc531f6bfc3f7cc0b053cfdd5ebf683fe8a5542eb9815ba"
+        "digest": "sha256:a06506b9378db9ac28bae6648c312d1d100555eab783350a630218bb90712c7b"
       },
       "url": "agents/business/support/reply-drafter/"
     },
@@ -20474,7 +20474,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:55a943088e4db6d9eecb37dbee20578f4dcd32aa4bde8b80ed521aea98687556"
+        "digest": "sha256:6c76181ae5e9a7dabc09636442010697c61fbb13d6f1f4796d8c36c9cb4e5bad"
       },
       "url": "agents/business/support/support-chatbot/"
     },
@@ -20625,7 +20625,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:231015b588f4dcfa6e3918f3e546dfdaa51055bd975e62c783de71680362c68a"
+        "digest": "sha256:2f7d4bf2b7902ea256d1c85bec7b1bab302e4fc680aed15efffe9883d573c901"
       },
       "url": "agents/business/support/ticket-triager/"
     },
@@ -21467,7 +21467,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:8ce1dc003ef69c55b88a18a585cb5163e5612da5a6c43e6b2514647958845ce9"
+        "digest": "sha256:fdf71b97cc35e30289cbe4fdd187453da51e6390358b522e8ed7d5fdba35a718"
       },
       "url": "agents/core/guardrails/content-moderator/"
     },
@@ -21712,7 +21712,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:ec649f0426067733dba49a561628e97829016875d836741945ae1f7e7e94c059"
+        "digest": "sha256:594ad835acddeddfb0dd57f8b7feee2625aab0dfe0516a17a1781c781964ee4e"
       },
       "url": "agents/core/guardrails/hallucination-checker/"
     },
@@ -21779,7 +21779,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:19705e052f4080b071de3c032e84b171241f154a32d4a006058a4a8095c68930"
+        "digest": "sha256:c221e501128d3244f128df85987312e73b3d29a360a785968af3d51a601b5955"
       },
       "url": "agents/core/guardrails/pii-redactor/"
     },
@@ -21918,7 +21918,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:b43ba79188a31924dd391768c03bd789669f8b32be18a887cb584ae0030ebb77"
+        "digest": "sha256:84c0c5d2103190bed2f670b5cf41e07f04379f2af00ceb24a63a221629a79453"
       },
       "url": "agents/core/guardrails/prompt-injection-detector/"
     },
@@ -22441,7 +22441,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:447eb05aa1abec13d90a61e29fd66d45951432fe3be138cc20b5e5f4942fa911"
+        "digest": "sha256:c669511e788c0c9beac243e4f6176aba84f7c2f2be2bc3ad8f0756b6a6548531"
       },
       "url": "agents/core/memory/memory-retriever/"
     },
@@ -23849,7 +23849,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:7512cc48ed73e4c31cf96ed30a181464f41e250aede336da2d4abad350222cd8"
+        "digest": "sha256:de6780d10ffc9a2ada5fa70592efca882b5d286756b59afb2b0765ba7f1dc043"
       },
       "url": "agents/core/orchestration/router/"
     },
@@ -33996,7 +33996,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:028856317a41891086fc36faf532e9fb73b716d8399df5f8357382a5a7cfcd08"
+        "digest": "sha256:11ee32acfbeb965b1a37785c4cd066090924931dd246fafdcc49fe359faeb5b1"
       },
       "url": "agents/information/search/rag-qa/"
     },
@@ -34136,7 +34136,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:18c0717e3aa30553a4bdc81ab267ce3163370ae4898a68c822e561ecd9f7b050"
+        "digest": "sha256:318c93e531e3566d732b31ff05f56593c624cc31c68048e92494f1464d73c901"
       },
       "url": "agents/information/search/semantic-search/"
     },
@@ -34483,7 +34483,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:0bdead25e7a3572a82d3394c9c508bb9539c456583d7e0048d4b929dff1c91cb"
+        "digest": "sha256:d3e22a519224781580107e7ccdd58e526b5b8f1377a4977d7b42bba67d7d2ec1"
       },
       "url": "agents/information/text/entity-extractor/"
     },
@@ -34987,7 +34987,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:32e8ed1c13c79665e2607a40ce5c82a1125f165b73fa214e0896e3f82bceca0b"
+        "digest": "sha256:5039ed3897758f33ba403c34ca47c72eef31b75944d193ec6f8b5bb3cc8daca3"
       },
       "url": "agents/information/text/structured-extractor/"
     },
@@ -35145,7 +35145,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:894d7c9ee2c8790af2d274b18ea7b5871e3d876abb3fb337299103fa37db3ac5"
+        "digest": "sha256:7dfdf5e82f34dfbc4f1c8a89ead9a27c1743a02a9e9ee07ec9aa17731db0981c"
       },
       "url": "agents/information/text/summarizer/"
     },
@@ -44770,7 +44770,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:5738139309de1f54e50fbe4399966ded4d5bead9a0948b4cea7e9aad6c9296e0"
+        "digest": "sha256:adc2188d973bb811c80ee304e50e45109c386e5b97263c33afdb0b5e3fde91eb"
       },
       "url": "agents/perception/voice/realtime-voice-assistant/"
     },
@@ -45115,7 +45115,7 @@
         "maturity": "beta",
         "license": "Apache-2.0",
         "verificationBadge": "verified",
-        "digest": "sha256:50c6a4ce7f2b19da641b2361621110378c9718c35176366d994008a8e36752a8"
+        "digest": "sha256:47799f1dcdce29a267af4490213eb91943ba1a0bc8de7718bdd550e2d972bda5"
       },
       "url": "agents/perception/voice/voice-command/"
     },
