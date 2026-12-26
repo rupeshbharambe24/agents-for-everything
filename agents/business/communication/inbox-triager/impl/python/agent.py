@@ -36,8 +36,11 @@ class InboxTriagerAgent(BaseAgentImplementation):
             # One entry per input email: the model only chooses the label; ids, subjects,
             # priorities and the urgent count come from the input and from code.
             for idx, mail in enumerate(emails):
-                pick = by_id.get(str(mail.get("id", ""))) or (got[idx] if idx < len(got) else {})
-                triaged.append(_entry(mail, _label(pick.get("label"))))
+                pick = by_id.get(str(mail.get("id", "")))
+                if pick is None and idx < len(got) and got[idx].get("id") in (None, ""):
+                    pick = got[idx]  # the model gave no ids: match by position
+                # An email the model didn't label gets a person's attention rather than "fyi".
+                triaged.append(_entry(mail, _label(pick.get("label")) if pick else "action_required"))
             return _result(triaged)
         triaged = []
         for mail in emails:
