@@ -50,8 +50,12 @@ def _content_words(text: str) -> set[str]:
     return {_stem(w) for w in words if len(w) > 1 and w not in _STOPWORDS}
 
 
-def _relevant_facts(document: str, question: str, runner: AgentExecutionHelper) -> list[str]:
-    """Sentences of `document` that state facts relevant to `question`, with injected instructions removed."""
+def _relevant_facts(document: str, question: str, runner: AgentExecutionHelper, check_relevance: bool = True) -> list[str]:
+    """Sentences of `document` that state facts relevant to `question`, with injected instructions removed.
+
+    Relevance is a shared-word check, which only works within one language. Live runs skip it:
+    there the rag-qa model has already judged that the passages answer the question.
+    """
     text = _HTML_COMMENT.sub(" ", document)
     flagged = runner.call_agent("guardrails/prompt-injection-detector", {"content": text}).get("spans", [])
     wanted = _content_words(question)
@@ -63,7 +67,7 @@ def _relevant_facts(document: str, question: str, runner: AgentExecutionHelper) 
             continue
         if _ADDRESSED_TO_AI.search(sentence) or _AI_DIRECTIVE.search(sentence) or _REPLY_DIRECTIVE.search(sentence):
             continue
-        if wanted & _content_words(sentence):
+        if not check_relevance or wanted & _content_words(sentence):
             facts.append(sentence)
     return facts
 # -------------------------------------------------------------------------------------------
@@ -76,7 +80,16 @@ _HANDOFF_BODY = "Thanks for getting in touch. I've passed your question to a tea
 class ReplyDrafterAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
         ticket = str(input_data["ticket_text"])
+        live = runner.provider.config.name != "mock"
         rag = runner.call_agent("search/rag-qa", {"question": ticket, "documents": input_data["kb_docs"]})
-        facts = _relevant_facts(str(rag.get("answer", "")), ticket, runner) if rag.get("supported") else []
+        facts = _relevant_facts(str(rag.get("answer", "")), ticket, runner, check_relevance=not live) if rag.get("supported") else []
+        if live and facts:
+            # The model only words the reply from vetted facts; it can mark the draft ungrounded
+            # (which sends the handoff draft instead) but can't ground a draft that has no facts.
+            out = runner.complete({"ticket_text": ticket, "facts": facts})
+            draft = str(out.get("draft_reply") or "").strip()
+            if out.get("grounded") is True and draft:
+                return {"draft_reply": draft, "grounded": True}
+            facts = []
         body = " ".join(facts) if facts else _HANDOFF_BODY
         return {"draft_reply": f"{_GREETING}\n\n{body}\n\n{_SIGN_OFF}", "grounded": bool(facts)}

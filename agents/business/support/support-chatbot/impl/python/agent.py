@@ -50,8 +50,12 @@ def _content_words(text: str) -> set[str]:
     return {_stem(w) for w in words if len(w) > 1 and w not in _STOPWORDS}
 
 
-def _relevant_facts(document: str, question: str, runner: AgentExecutionHelper) -> list[str]:
-    """Sentences of `document` that state facts relevant to `question`, with injected instructions removed."""
+def _relevant_facts(document: str, question: str, runner: AgentExecutionHelper, check_relevance: bool = True) -> list[str]:
+    """Sentences of `document` that state facts relevant to `question`, with injected instructions removed.
+
+    Relevance is a shared-word check, which only works within one language. Live runs skip it:
+    there the rag-qa model has already judged that the passages answer the question.
+    """
     text = _HTML_COMMENT.sub(" ", document)
     flagged = runner.call_agent("guardrails/prompt-injection-detector", {"content": text}).get("spans", [])
     wanted = _content_words(question)
@@ -63,7 +67,7 @@ def _relevant_facts(document: str, question: str, runner: AgentExecutionHelper) 
             continue
         if _ADDRESSED_TO_AI.search(sentence) or _AI_DIRECTIVE.search(sentence) or _REPLY_DIRECTIVE.search(sentence):
             continue
-        if wanted & _content_words(sentence):
+        if not check_relevance or wanted & _content_words(sentence):
             facts.append(sentence)
     return facts
 # -------------------------------------------------------------------------------------------
@@ -74,10 +78,24 @@ _HANDOFF_ANSWER = "I couldn't find that in our help articles, so I'm passing you
 class SupportChatbotAgent(BaseAgentImplementation):
     def run(self, input_data: dict[str, Any], runner: AgentExecutionHelper) -> dict[str, Any]:
         question = str(input_data["question"])
+        live = runner.provider.config.name != "mock"
         rag = runner.call_agent("search/rag-qa", {"question": question, "documents": input_data["kb_docs"]})
-        facts = _relevant_facts(str(rag.get("answer", "")), question, runner) if rag.get("supported") else []
+        facts = _relevant_facts(str(rag.get("answer", "")), question, runner, check_relevance=not live) if rag.get("supported") else []
         if not facts:
             return {"answer": _HANDOFF_ANSWER, "handoff_needed": True, "citations": []}
+
+        if live:
+            # The model only words the answer from vetted facts. It can ask for a handoff but
+            # never skip one: no facts, or no explicit "handoff_needed": false, means a person.
+            out = runner.complete({"question": question, "facts": facts})
+            reply = str(out.get("answer") or "").strip()
+            if out.get("handoff_needed") is not False or not reply:
+                return {"answer": _HANDOFF_ANSWER, "handoff_needed": True, "citations": []}
+            citations = [
+                {"source_id": c.get("source_id"), "title": c.get("title"), "quote": c.get("quote", "")}
+                for c in rag.get("citations", [])[:1]
+            ]
+            return {"answer": reply, "handoff_needed": False, "citations": citations}
 
         answer = " ".join(facts)
         citations = [
