@@ -72,17 +72,33 @@ def _check_identifiers(sql: str, schema: dict[str, list[str]]) -> None:
         if is_word[i] and i > 0 and w not in _KEYWORDS and w not in _FUNCS and (words[i - 1] in {"as", ")"} or words[i - 1] in tables)
     }
     known = _KEYWORDS | _FUNCS | tables | columns | aliases
-    in_from = False  # inside a FROM list, where "a, b" names tables
+    # FROM-list state per parenthesis depth. A FROM list stays open after ON until WHERE, GROUP,
+    # ORDER, HAVING, LIMIT or UNION at the same depth, so "... ON a.id = b.id, t" still names a table.
+    in_from = [False]
+    table_paren: list[bool] = []  # for each open "(": was it opened where a table belongs?
     for i, w in enumerate(words):
-        if w in {"from"}:
-            in_from = True
-        elif w in {"select", "where", "group", "order", "having", "limit", "on", "union"}:
-            in_from = False
-        if not is_word[i]:
-            continue
         prev = words[i - 1] if i > 0 else ""
-        # A table position must hold a real table: an alias named like another table can't stand in.
-        if (prev in {"from", "join"} or (prev == "," and in_from)) and w not in tables:
+        table_slot = prev in {"from", "join"} or (prev == "," and in_from[-1]) or (prev == "(" and table_paren and table_paren[-1])
+        if w == "(":
+            table_paren.append(table_slot)
+            in_from.append(False)
+            continue
+        if w == ")":
+            if table_paren:
+                table_paren.pop()
+                in_from.pop()
+            continue
+        if w == "from":
+            in_from[-1] = True
+        elif w in {"select", "where", "group", "order", "having", "limit", "union"}:
+            in_from[-1] = False
+        if not is_word[i]:
+            if table_slot and w != "(":
+                raise ValueError(f"Refused: generated SQL has something other than a table after {prev.upper()}")
+            continue
+        # A table position must hold a real table (or start a subquery): an alias named like
+        # another table can't stand in for it.
+        if table_slot and w != "select" and w not in tables:
             raise ValueError(f"Refused: generated SQL reads a table outside the schema: {tokens[i]!r}")
         nxt = words[i + 1] if i + 1 < len(words) else ""
         if nxt == "(" and w not in _FUNCS and w not in _KEYWORDS:

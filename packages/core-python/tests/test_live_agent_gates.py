@@ -52,10 +52,18 @@ class TextToSQLGateTests(unittest.TestCase):
                       {"data/text-to-sql": lambda p: {"sql": sql, "read_only": True}})
         return out
 
-    def test_valid_select_is_returned(self) -> None:
-        out = self._sql("SELECT c.name, SUM(o.amount) AS total FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.name")
-        self.assertTrue(out["read_only"])
-        self.assertTrue(out["sql"].endswith(";"))
+    def test_valid_selects_are_returned(self) -> None:
+        for sql in [
+            "SELECT c.name, SUM(o.amount) AS total FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.name",
+            "SELECT o.id, c.name FROM orders o, customers c WHERE o.customer_id = c.id",
+            "SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders WHERE amount > 100)",
+            "SELECT t.n FROM (SELECT COUNT(*) AS n FROM orders) t",
+            "SELECT COUNT(*) FROM orders WHERE created_at >= NOW() - INTERVAL '1 month'",
+        ]:
+            with self.subTest(sql=sql):
+                out = self._sql(sql)
+                self.assertTrue(out["read_only"])
+                self.assertTrue(out["sql"].endswith(";"))
 
     def test_unsafe_model_sql_is_refused(self) -> None:
         for sql in [
@@ -68,6 +76,11 @@ class TextToSQLGateTests(unittest.TestCase):
             "SELECT id FROM orders -- ; DROP TABLE orders",
             'SELECT "id" FROM "secrets";',
             "SELECT 1; DELETE FROM orders;",
+            # An alias named like a real table must not let that table in through a table position.
+            "SELECT COUNT(*) AS secrets FROM orders o JOIN customers c ON o.id = c.id, secrets;",
+            "SELECT COUNT(*) AS secrets FROM (secrets);",
+            "SELECT x.id AS secrets FROM orders x JOIN (secrets) s ON s.id = x.id;",
+            "SELECT * FROM generate_series(1, 10);",
         ]:
             with self.subTest(sql=sql), self.assertRaises(ValueError):
                 self._sql(sql)
