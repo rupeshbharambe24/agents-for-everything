@@ -3,9 +3,31 @@
 from __future__ import annotations
 
 import os
+from urllib.parse import urlsplit
 
 from ._http import ProviderHTTPError, extract_json_object, post_json
 from .base import BaseModelProvider, CompletionRequest, CompletionResponse, ProviderConfig, user_message
+
+
+def ollama_base_url(raw: str | None) -> str:
+    """A URL for the Ollama API from an OLLAMA_HOST-style value.
+
+    OLLAMA_HOST is also the daemon's bind address, so it is often `0.0.0.0` or
+    `host:port` without a scheme. Like the Ollama CLI: no scheme means http on
+    port 11434, an explicit scheme keeps its own default port, and a wildcard
+    bind address is reached through loopback.
+    """
+    value = (raw or "").strip().rstrip("/") or "http://localhost:11434"
+    bare = "://" not in value
+    parts = urlsplit(f"http://{value}" if bare else value)
+    host = parts.hostname or "localhost"
+    if host in {"0.0.0.0", "::"}:
+        host = "127.0.0.1"
+    netloc = f"[{host}]" if ":" in host else host
+    port = parts.port or (11434 if bare else None)
+    if port:
+        netloc = f"{netloc}:{port}"
+    return f"{parts.scheme}://{netloc}{parts.path.rstrip('/')}"
 
 
 class OllamaProvider(BaseModelProvider):
@@ -21,7 +43,7 @@ class OllamaProvider(BaseModelProvider):
         super().__init__(cfg)
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
-        base = (self.config.base_url or "http://localhost:11434").rstrip("/")
+        base = ollama_base_url(self.config.base_url)
         payload: dict[str, object] = {
             "model": self.config.model,
             "stream": False,

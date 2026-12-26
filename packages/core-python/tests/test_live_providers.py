@@ -230,6 +230,35 @@ class OllamaProviderTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
 
+class OllamaHostTests(unittest.TestCase):
+    def test_bind_style_values_become_urls(self) -> None:
+        cases = {
+            "0.0.0.0": "http://127.0.0.1:11434",
+            "0.0.0.0:11500": "http://127.0.0.1:11500",
+            "gpu-box": "http://gpu-box:11434",
+            "[::]": "http://127.0.0.1:11434",
+            "http://localhost:11434/": "http://localhost:11434",
+            "https://ollama.example.com": "https://ollama.example.com",
+            "http://10.0.0.5:8080/ollama": "http://10.0.0.5:8080/ollama",
+            "": "http://localhost:11434",
+            None: "http://localhost:11434",
+        }
+        for raw, want in cases.items():
+            self.assertEqual(ollama_provider.ollama_base_url(raw), want, raw)
+
+    def test_requests_go_to_the_normalised_url(self) -> None:
+        urls: list[str] = []
+
+        def fake_post(url, payload, headers, timeout_seconds=30.0):
+            urls.append(url)
+            return {"message": {"content": "{}"}}
+
+        p = ollama_provider.OllamaProvider(ProviderConfig(name="ollama", model="m", base_url="0.0.0.0"))
+        with mock.patch.object(ollama_provider, "post_json", fake_post):
+            p.complete(_request())
+        self.assertEqual(urls, ["http://127.0.0.1:11434/api/chat"])
+
+
 class CloudProviderSchemaPromptTests(unittest.TestCase):
     def test_openai_compat_puts_schema_in_prompt(self) -> None:
         calls: list[dict] = []
