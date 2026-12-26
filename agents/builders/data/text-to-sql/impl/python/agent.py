@@ -51,6 +51,9 @@ _FUNCS = set(
     """count sum avg min max lower upper coalesce nullif round abs length trim substr substring concat cast
     date datetime strftime date_trunc extract now current_date current_timestamp""".split()
 )
+# Forms that read tables without FROM/JOIN (TABLE t, VALUES, LATERAL, WITH) are refused,
+# so none of these words can appear, not even as an alias.
+_RESERVED = re.compile(r"\b(table|lateral|values|with|recursive|returning|natural|using)\b", re.I)
 _TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|::|\S")
 
 
@@ -58,9 +61,18 @@ def _check_identifiers(sql: str, schema: dict[str, list[str]]) -> None:
     """Refuse model SQL that uses any word outside keywords, allowed functions, the schema or its aliases."""
     if "--" in sql or "/*" in sql:
         raise ValueError("Refused: generated SQL contains a comment")
+    # Only standard '...' literals (with '' for a quote) are understood below. Backslash escapes
+    # (MySQL, E'...') and dollar quoting ($$...$$) could make the database read as code what this
+    # check reads as a string, so they are refused.
+    if "\\" in sql or "$" in sql:
+        raise ValueError("Refused: generated SQL uses backslash escapes or dollar quoting")
     body = re.sub(r"'(?:[^']|'')*'", "''", sql)  # string literals can't name tables or functions
+    if "'" in body.replace("''", ""):
+        raise ValueError("Refused: generated SQL has an unbalanced string literal")
     if re.search(r"[\"`\[\]]", body):
         raise ValueError("Refused: generated SQL uses quoted identifiers")
+    if m := _RESERVED.search(body):
+        raise ValueError(f"Refused: generated SQL uses {m.group(0).upper()}, which is not allowed")
     tokens = _TOKEN.findall(body)
     words = [t.lower() for t in tokens]
     tables = {t.lower() for t in schema}

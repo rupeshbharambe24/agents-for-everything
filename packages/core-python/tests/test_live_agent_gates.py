@@ -83,6 +83,12 @@ class TextToSQLGateTests(unittest.TestCase):
             "SELECT * FROM generate_series(1, 10);",
             "SELECT COUNT(*) AS secrets FROM (orders, secrets);",
             "SELECT x.id AS secrets FROM orders x LEFT JOIN (customers, secrets) ON 1=1;",
+            # Literal syntaxes the checker doesn't model, and table reads without FROM.
+            r"SELECT 'it\'s', name FROM orders;",
+            "SELECT $$x$$ FROM orders;",
+            "SELECT id FROM orders WHERE name = 'unclosed;",
+            "SELECT id AS secrets FROM orders WHERE id IN (TABLE secrets);",
+            "SELECT id FROM orders o, LATERAL (SELECT 1) x;",
         ]:
             with self.subTest(sql=sql), self.assertRaises(ValueError):
                 self._sql(sql)
