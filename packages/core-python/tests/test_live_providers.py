@@ -357,6 +357,7 @@ class InlineImageTests(unittest.TestCase):
         self.assertEqual((part.data, part.mime_type), (_PNG, "image/png"))
         self.assertEqual(inline_image({"base64": _PNG, "mime_type": "IMAGE/JPEG"}).mime_type, "image/jpeg")
         self.assertEqual(inline_image({"base64": _PNG, "mime_type": "text/html"}).mime_type, "image/png")
+        self.assertEqual(inline_image({"base64": _PNG, "mime_type": "image/png;x=1"}).mime_type, "image/png")
 
     def test_data_uri(self) -> None:
         part = inline_image({"uri": f"data:image/webp;base64,{_PNG}"})

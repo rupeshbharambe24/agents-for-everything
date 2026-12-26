@@ -31,6 +31,7 @@ class ImagePart:
 
 
 _IMAGE_MAGIC = (("iVBORw0KGgo", "image/png"), ("/9j/", "image/jpeg"), ("R0lGOD", "image/gif"), ("UklGR", "image/webp"))
+_IMAGE_TYPE = re.compile(r"^image/[\w.+-]+$", re.I)
 _DATA_URI = re.compile(r"^data:(image/[\w.+-]+);base64,(.*)$", re.S | re.I)
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
@@ -57,7 +58,7 @@ def inline_image(source: Any) -> ImagePart | None:
         return None
     if not 0 < size <= MAX_IMAGE_BYTES:
         return None
-    if not str(mime or "").lower().startswith("image/"):
+    if not _IMAGE_TYPE.match(str(mime or "")):
         mime = next((kind for magic, kind in _IMAGE_MAGIC if data.startswith(magic)), "image/png")
     return ImagePart(data=data, mime_type=str(mime).lower())
 
