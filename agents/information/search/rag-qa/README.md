@@ -25,7 +25,7 @@ Composes semantic search to synthesize grounded answers with explicit citations.
 ```bash
 afe add search/rag-qa          # copy this agent (and the agents it uses) into ./agents
 afe info search/rag-qa         # manifest, tools, safety level
-afe test search/rag-qa         # run its 72 eval cases
+afe test search/rag-qa         # run its 64 eval cases
 ```
 
 ```python
@@ -95,7 +95,7 @@ Full policy: [SECURITY.md](../../../../SECURITY.md).
 
 ## 📏 Evaluation
 
-- **72 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
+- **64 test cases** in [`evals/cases.jsonl`](evals/cases.jsonl), judged with [`evals/rubric.md`](evals/rubric.md).
 - **Targets:** pass_rate ≥ 0.9 ([`eval.yaml`](evals/eval.yaml)).
 - **Run:** `afe test search/rag-qa`
 
