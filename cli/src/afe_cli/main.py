@@ -12,6 +12,7 @@ from typing import Any
 from agents_for_everything import (
     AgentRunner,
     RunContext,
+    assess_repository,
     check_schema_compatibility,
     discover_agents,
     discover_teams,
@@ -29,7 +30,7 @@ except ModuleNotFoundError:
     sys.path.insert(0, str(find_repo_root()))
     from evals.harness.runner import evaluate_agent
 
-from .validator import CATEGORY_TO_FAMILY, validate_repository
+from .validator import CATEGORY_TO_FAMILY, collect_warnings, validate_repository
 
 
 def _resolve_root(root_arg: str | None) -> Path:
@@ -274,7 +275,64 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         return 1
     agents = discover_agents(root)
     teams = discover_teams(root)
-    print(f"Validation passed: {len(agents)} agent(s), {len(teams)} team(s).")
+    warnings = collect_warnings(root)
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
+    suffix = f" with {len(warnings)} warning(s)" if warnings else ""
+    print(f"Validation passed{suffix}: {len(agents)} agent(s), {len(teams)} team(s).")
+    return 0
+
+
+def _cmd_maturity(args: argparse.Namespace) -> int:
+    root = _resolve_root(args.repo_root)
+    try:
+        reports = assess_repository(root, target=args.next, agent_id=args.agent_id, family=args.family)
+    except KeyError as exc:
+        print(f"Error: {exc.args[0]}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps([r.to_dict() for r in reports], indent=2, ensure_ascii=False))
+        return 0
+    if not reports:
+        print("No agents match.")
+        return 0
+    rows = []
+    for r in reports:
+        if r.safety_review is None:
+            review = "not needed"
+        else:
+            review = "yes" if r.safety_review else "missing"
+        if r.target is None:
+            target = "-"
+        elif r.target == r.maturity:
+            target = f"{r.target} (current)"
+        else:
+            target = r.target
+        if r.target is None:
+            missing = "top level"
+        else:
+            missing = "; ".join(r.missing) if r.missing else "nothing: ready"
+        rows.append(
+            [
+                r.agent_id,
+                r.maturity,
+                f"{r.cases.offline} of {r.cases.lines}",
+                "+".join(r.implementations) or "none",
+                review,
+                target,
+                missing,
+            ]
+        )
+    headers = ["Agent", "Maturity", "Distinct cases", "Implementations", "Safety review", "Checked for", "Missing"]
+    widths = [max(len(h), *(len(row[i]) for row in rows)) for i, h in enumerate(headers)]
+    print("  ".join(h.ljust(w) for h, w in zip(headers, widths)).rstrip())
+    print("  ".join("-" * w for w in widths))
+    for row in rows:
+        print("  ".join(c.ljust(w) for c, w in zip(row, widths)).rstrip())
+    print(
+        "\nDistinct cases: distinct cases that run offline, of all lines in evals/cases.jsonl."
+        " Duplicates and live_only cases don't count."
+    )
     return 0
 
 
@@ -399,7 +457,7 @@ def _cmd_graph(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="afe",
-        description="Agents for Everything CLI (search, add, run, test, validate, export)",
+        description="Agents for Everything CLI (search, add, run, test, validate, maturity, export)",
     )
     parser.add_argument("--repo-root", default=None, help="Path to agents-for-everything repository root")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -456,6 +514,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_val = sub.add_parser("validate", help="Validate all manifests, schemas, and references")
     p_val.set_defaults(func=_cmd_validate)
+
+    p_maturity = sub.add_parser("maturity", help="Show what each agent needs for the next maturity level")
+    p_maturity.add_argument("agent_id", nargs="?")
+    p_maturity.add_argument("--family", default=None)
+    p_maturity.add_argument(
+        "--next",
+        choices=["prototype", "beta", "stable"],
+        default=None,
+        help="List agents below this level, sorted by how little they are missing",
+    )
+    p_maturity.add_argument("--json", action="store_true")
+    p_maturity.set_defaults(func=_cmd_maturity)
 
     p_verify = sub.add_parser("verify", help="Verify agents for verified badge eligibility (schema, evals, safety, secrets)")
     p_verify.add_argument("target", nargs="?")

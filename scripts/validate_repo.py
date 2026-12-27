@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "packages" / "core-python" / "src"))
 sys.path.insert(0, str(ROOT / "cli" / "src"))
 
-from afe_cli.validator import check_markdown_links, validate_repository  # noqa: E402
+from afe_cli.validator import check_markdown_links, collect_warnings, validate_repository  # noqa: E402
 
 
 def main() -> int:
@@ -20,7 +21,17 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print("Repository validation passed cleanly.")
+    warnings = collect_warnings(ROOT)
+    for warning in warnings:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            path, _, message = warning.partition(": ")
+            print(f"::warning file={path}::{message}")
+        else:
+            print(f"WARNING: {warning}", file=sys.stderr)
+    if warnings:
+        print(f"Repository validation passed with {len(warnings)} warning(s).")
+    else:
+        print("Repository validation passed cleanly.")
     return 0
 
 

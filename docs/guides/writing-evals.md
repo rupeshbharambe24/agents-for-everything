@@ -1,6 +1,8 @@
 # Writing Evaluations
 
-Every `prototype` agent requires **at least 10 eval cases** in `evals/cases.jsonl`.
+Every `prototype` agent requires **at least 10 eval cases** in `evals/cases.jsonl`, and every `beta` agent at least 50.
+
+**Duplicates don't count.** Two cases are the same when they have the same `input` and the same checks (`expected`, `expect_*`, `auto_approve`); a different `id`, `locale` or `tags` doesn't make a copy new. Only cases that run offline (no `live_only`) count toward the bar, because those are the ones CI checks. `uv run afe validate` warns about agents below their bar, and `uv run afe maturity <category>/<agent>` shows the counts.
 
 ## Required Coverage
 

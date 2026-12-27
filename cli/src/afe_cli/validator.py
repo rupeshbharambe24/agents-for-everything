@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from agents_for_everything._compat import load_yaml_file, validate_json_schema
+from agents_for_everything.maturity import count_eval_cases, describe_case_shortfall
 from agents_for_everything.manifest import (
     check_schema_compatibility,
     discover_agents,
@@ -154,6 +155,32 @@ def validate_repository(repo_root: Path) -> list[str]:
     # Check schema compatibility for team edges where schemas match direct chaining
     _ = (types_dir, check_schema_compatibility)
     return errors
+
+
+def collect_warnings(repo_root: Path) -> list[str]:
+    """Problems that don't fail validation yet.
+
+    Every agent whose distinct cases that run offline are below its maturity bar
+    (duplicates and ``live_only`` cases don't count). This becomes an error once the
+    backfill issues are closed.
+    """
+    warnings: list[str] = []
+    agents_root = repo_root / "agents"
+    if not agents_root.exists():
+        return warnings
+    for yaml_path in sorted(agents_root.glob("*/*/*/agent.yaml")):
+        try:
+            maturity = load_yaml_file(yaml_path).get("metadata", {}).get("maturity")
+        except Exception:
+            continue  # validate_repository already reports the parse error
+        cases_path = yaml_path.parent / "evals" / "cases.jsonl"
+        if not isinstance(maturity, str) or not cases_path.exists():
+            continue
+        shortfall = describe_case_shortfall(maturity, count_eval_cases(cases_path))
+        if shortfall:
+            rel = cases_path.relative_to(repo_root).as_posix()
+            warnings.append(f"{rel}: {shortfall}")
+    return warnings
 
 
 def check_markdown_links(repo_root: Path) -> list[str]:

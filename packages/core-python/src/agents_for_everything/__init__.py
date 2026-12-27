@@ -13,6 +13,13 @@ from .manifest import (
     load_team_manifest,
     validate_agent_dir,
 )
+from .maturity import (
+    EvalCaseCounts,
+    MaturityReport,
+    assess_agent,
+    assess_repository,
+    count_eval_cases,
+)
 from .mcp import LocalMCPRegistry
 from .migrate import dump_yaml, migrate_agent_dir, upgrade_manifest_v1_to_v2
 from .models import (
@@ -36,8 +43,10 @@ __all__ = [
     "ApprovalRequiredError",
     "BaseAgentImplementation",
     "BudgetExceededError",
+    "EvalCaseCounts",
     "LocalMCPRegistry",
     "MCPServerManifest",
+    "MaturityReport",
     "RecipeManifest",
     "RunContext",
     "RunResult",
@@ -46,8 +55,11 @@ __all__ = [
     "TeamRunner",
     "TraceCollector",
     "VerificationRecord",
+    "assess_agent",
+    "assess_repository",
     "check_schema_compatibility",
     "compute_contract_digest",
+    "count_eval_cases",
     "discover_agents",
     "discover_mcp_servers",
     "discover_recipes",
