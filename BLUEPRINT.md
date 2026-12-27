@@ -459,6 +459,7 @@ afe test voice/speech-to-text               # run its eval suite
 afe new --tier atomic --category finance    # scaffold a new agent from template
 afe export voice/speech-to-text --as skill  # also: mcp-server | a2a | subagent | langgraph
 afe validate                                # lint all manifests, schemas, composition graph
+afe maturity --next beta                    # what each agent still needs for the next level
 afe graph voice/voice-form-filler           # show composition tree
 ```
 

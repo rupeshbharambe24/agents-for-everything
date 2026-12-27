@@ -54,12 +54,13 @@ No API keys are needed: agents run in an offline, deterministic mode for develop
    - `prompts/system.md`: clear instructions for the model.
 4. **Implement and test.**
    - `impl/python/agent.py`, using the `agents-for-everything` core runtime.
-   - **At least 10 eval cases** in `evals/cases.jsonl`: normal, edge, adversarial (prompt injection) and, where relevant, non-English inputs.
+   - **At least 10 distinct eval cases** in `evals/cases.jsonl`: normal, edge, adversarial (prompt injection) and, where relevant, non-English inputs. Copies of a case with a new `id` don't count.
 5. **Check and regenerate.**
    ```bash
    uv run afe validate
    uv run afe test <category>/<agent-slug>
    uv run afe verify <category>/<agent-slug>
+   uv run afe maturity <category>/<agent-slug>   # distinct cases and what's missing for the next level
    python3 scripts/build_catalog.py            # CATALOG.md and registry/
    python3 scripts/build_readmes.py            # agent, team, recipe and MCP-server READMEs
    python3 scripts/build_category_readmes.py   # category READMEs
@@ -71,10 +72,10 @@ No API keys are needed: agents run in an offline, deterministic mode for develop
 
 ## ✅ Pull request checklist
 
-- [ ] `uv run afe validate` passes
+- [ ] `uv run afe validate` passes with no new warnings
 - [ ] `agent.yaml` validates; the ID is unique and kebab-case
 - [ ] Input and output schemas reuse shared types where possible
-- [ ] Eval cases cover normal, edge and adversarial inputs (≥ 10 for `prototype`)
+- [ ] Eval cases cover normal, edge and adversarial inputs (≥ 10 distinct for `prototype`, ≥ 50 for `beta`)
 - [ ] The safety level and `approval_required_for` gates are conservative
 - [ ] Generated files are regenerated (see step 5)
 - [ ] No API keys, secrets or vendor-locked code outside `impl/adapters/`
